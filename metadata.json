@@ -1,0 +1,6 @@
+{
+  "name": "ALAMIVO | The World, Within Reach.",
+  "description": "ALAMIVO — Global and national independent digital journalism, live breaking reports, investigations, business, technology, sports, and interactive broadsheet e-paper.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

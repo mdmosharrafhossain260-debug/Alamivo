@@ -1,0 +1,328 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated reader or admin profile stored privately under users/{userId}.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "location": { "type": "string", "maxLength": 120 },
+        "savedIds": { "type": "array", "description": "Bounded list of bookmarked article IDs (max 100)." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized portal administrator record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "PublishedArticle": {
+      "title": "PublishedArticle",
+      "description": "Editorial news article published or edited by verified portal administrators.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 300 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 220 },
+        "excerpt": { "type": "string", "maxLength": 800 },
+        "content": { "type": "string", "minLength": 10, "maxLength": 50000 },
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "categoryName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "authorDesignation": { "type": "string", "maxLength": 120 },
+        "featuredImage": { "type": "string", "maxLength": 600 },
+        "videoUrl": { "type": "string", "maxLength": 600 },
+        "affiliateId": { "type": "string", "maxLength": 128 },
+        "imageAlt": { "type": "string", "maxLength": 300 },
+        "imageCaption": { "type": "string", "maxLength": 400 },
+        "imagePhotographer": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["published", "draft"] },
+        "isBreaking": { "type": "boolean" },
+        "isFeatured": { "type": "boolean" },
+        "isTrending": { "type": "boolean" },
+        "isPinned": { "type": "boolean" },
+        "viewCount": { "type": "number" },
+        "readingTimeMinutes": { "type": "number" },
+        "tags": { "type": "array" },
+        "seoTitle": { "type": "string", "maxLength": 300 },
+        "seoDescription": { "type": "string", "maxLength": 500 },
+        "publishedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "title", "slug", "excerpt", "content",
+        "categoryId", "categoryName", "authorId", "authorName",
+        "featuredImage", "status", "viewCount", "readingTimeMinutes",
+        "publishedAt", "updatedAt"
+      ]
+    },
+    "BreakingAlert": {
+      "title": "BreakingAlert",
+      "description": "News Alert ticker item managed by verified portal administrators.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 300 },
+        "articleId": { "type": "string", "maxLength": 128 },
+        "articleSlug": { "type": "string", "maxLength": 220 },
+        "priority": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "priority", "isActive", "createdAt", "updatedAt"]
+    },
+    "ArticleComment": {
+      "title": "ArticleComment",
+      "description": "Public reader comment on an article without exposing email PII.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "articleId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "articleTitle": { "type": "string", "maxLength": 300 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["approved", "pending"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "articleId", "authorUid", "name", "content", "status", "createdAt"]
+    },
+    "CategoryConfig": {
+      "title": "CategoryConfig",
+      "description": "News category configuration managed by administrators.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "order": { "type": "number" },
+        "color": { "type": "string", "maxLength": 40 },
+        "isActive": { "type": "boolean" },
+        "description": { "type": "string", "maxLength": 300 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "slug", "order", "color", "isActive", "updatedAt"]
+    },
+    "AdSlotConfig": {
+      "title": "AdSlotConfig",
+      "description": "Monetization advertisement slot configuration managed by administrators.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "position": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "isEnabled": { "type": "boolean" },
+        "adType": { "type": "string", "maxLength": 60 },
+        "priority": { "type": "number" },
+        "adText": { "type": "string", "maxLength": 300 },
+        "imageUrl": { "type": "string", "maxLength": 600 },
+        "videoUrl": { "type": "string", "maxLength": 600 },
+        "targetUrl": { "type": "string", "maxLength": 600 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "position", "isEnabled", "updatedAt"]
+    },
+    "HomepageSectionConfig": {
+      "title": "HomepageSectionConfig",
+      "description": "Homepage section layout settings managed by administrators.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "type": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "categoryId": { "type": "string", "maxLength": 80 },
+        "postCount": { "type": "number" },
+        "order": { "type": "number" },
+        "isEnabled": { "type": "boolean" },
+        "adEnabled": { "type": "boolean" },
+        "adSlotId": { "type": "string", "maxLength": 80 },
+        "adTitle": { "type": "string", "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "type", "order", "isEnabled", "updatedAt"]
+    },
+    "ReporterRecord": {
+      "title": "ReporterRecord",
+      "description": "Journalist and correspondent directory record managed by administrators.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "designation": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "beat": { "type": "string", "maxLength": 80 },
+        "email": { "type": "string", "maxLength": 200 },
+        "photoUrl": { "type": "string", "maxLength": 600 },
+        "bio": { "type": "string", "maxLength": 500 },
+        "username": { "type": "string", "maxLength": 60 },
+        "role": { "type": "string", "maxLength": 60 },
+        "hasPassword": { "type": "boolean" },
+        "isActive": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "designation", "isActive", "updatedAt"]
+    },
+    "AffiliateLinkRecord": {
+      "title": "AffiliateLinkRecord",
+      "description": "Partner affiliate offer configured by administrators.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "platform": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "productUrl": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "imageUrl": { "type": "string", "maxLength": 600 },
+        "badgeText": { "type": "string", "maxLength": 80 },
+        "priceText": { "type": "string", "maxLength": 80 },
+        "ctaText": { "type": "string", "maxLength": 80 },
+        "shareTitle": { "type": "string", "maxLength": 240 },
+        "shareDescription": { "type": "string", "maxLength": 500 },
+        "targetCategories": { "type": "array" },
+        "keywords": { "type": "array" },
+        "isActive": { "type": "boolean" },
+        "clicksCount": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "platform", "productUrl", "isActive", "clicksCount", "updatedAt"]
+    },
+    "SeoSubmissionRecord": {
+      "title": "SeoSubmissionRecord",
+      "description": "Google Search Console & Google News indexing submission history record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "target": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "url": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "status": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "mode": { "type": "string", "enum": ["auto", "manual"] },
+        "articleId": { "type": "string", "maxLength": 128 },
+        "articleTitle": { "type": "string", "maxLength": 300 },
+        "submittedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "target", "url", "status", "mode", "submittedAt"]
+    },
+    "AuditLogRecord": {
+      "title": "AuditLogRecord",
+      "description": "Immutable administrative action log for accountability.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "action": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "target": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "details": { "type": "string", "maxLength": 600 },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorEmail": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "action", "target", "actorUid", "actorEmail", "createdAt"]
+    },
+    "PortalSettingsDoc": {
+      "title": "PortalSettingsDoc",
+      "description": "Global site metadata, contact info, E-Paper metadata, SEO automation toggle, and social links.",
+      "type": "object",
+      "properties": {
+        "siteName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "siteNameEn": { "type": "string", "maxLength": 120 },
+        "tagline": { "type": "string", "maxLength": 200 },
+        "siteDescription": { "type": "string", "maxLength": 600 },
+        "epaperPrice": { "type": "string", "maxLength": 40 },
+        "epaperEdition": { "type": "string", "maxLength": 80 },
+        "epaperVolume": { "type": "string", "maxLength": 60 },
+        "epaperIssue": { "type": "string", "maxLength": 60 },
+        "contactEmail": { "type": "string", "maxLength": 200 },
+        "contactPhone": { "type": "string", "maxLength": 60 },
+        "officeAddress": { "type": "string", "maxLength": 300 },
+        "editorName": { "type": "string", "maxLength": 120 },
+        "publisherName": { "type": "string", "maxLength": 160 },
+        "facebookUrl": { "type": "string", "maxLength": 400 },
+        "xUrl": { "type": "string", "maxLength": 400 },
+        "youtubeUrl": { "type": "string", "maxLength": 400 },
+        "instagramUrl": { "type": "string", "maxLength": 400 },
+        "tiktokUrl": { "type": "string", "maxLength": 400 },
+        "linkedinUrl": { "type": "string", "maxLength": 400 },
+        "redditUrl": { "type": "string", "maxLength": 400 },
+        "threadsUrl": { "type": "string", "maxLength": 400 },
+        "blueskyUrl": { "type": "string", "maxLength": 400 },
+        "snapchatUrl": { "type": "string", "maxLength": 400 },
+        "pinterestUrl": { "type": "string", "maxLength": 400 },
+        "telegramUrl": { "type": "string", "maxLength": 400 },
+        "whatsappChannelUrl": { "type": "string", "maxLength": 400 },
+        "allAdsEnabled": { "type": "boolean" },
+        "autoSeoSubmit": { "type": "boolean" },
+        "googleNewsEnabled": { "type": "boolean" },
+        "gscVerificationTag": { "type": "string", "maxLength": 200 },
+        "sitemapUrl": { "type": "string", "maxLength": 300 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["siteName", "tagline", "contactEmail", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private reader profile document storing PII and personal saved article IDs."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Explicit admin allowlist documents."
+    },
+    "/articles/{articleId}": {
+      "schema": { "$ref": "#/entities/PublishedArticle" },
+      "description": "Editorial news articles published or updated by verified administrators."
+    },
+    "/breaking_news/{itemId}": {
+      "schema": { "$ref": "#/entities/BreakingAlert" },
+      "description": "News Alert ticker items managed by verified administrators."
+    },
+    "/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/ArticleComment" },
+      "description": "Reader comments linked to articles (no PII stored)."
+    },
+    "/categories/{catId}": {
+      "schema": { "$ref": "#/entities/CategoryConfig" },
+      "description": "Dynamic category overrides managed by administrators."
+    },
+    "/ad_slots/{slotId}": {
+      "schema": { "$ref": "#/entities/AdSlotConfig" },
+      "description": "Ad slot configurations managed by administrators."
+    },
+    "/homepage_sections/{sectionId}": {
+      "schema": { "$ref": "#/entities/HomepageSectionConfig" },
+      "description": "Homepage section layout overrides managed by administrators."
+    },
+    "/reporters/{reporterId}": {
+      "schema": { "$ref": "#/entities/ReporterRecord" },
+      "description": "Newsroom reporters directory managed by administrators."
+    },
+    "/affiliate_links/{affiliateId}": {
+      "schema": { "$ref": "#/entities/AffiliateLinkRecord" },
+      "description": "Affiliate partner product cards managed by administrators."
+    },
+    "/seo_submissions/{subId}": {
+      "schema": { "$ref": "#/entities/SeoSubmissionRecord" },
+      "description": "Google Search Console and Google News submission history."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLogRecord" },
+      "description": "Immutable admin audit log trail."
+    },
+    "/portal_settings/{docId}": {
+      "schema": { "$ref": "#/entities/PortalSettingsDoc" },
+      "description": "Site-wide settings, SEO automation toggles, and E-Paper edition settings."
+    }
+  }
+}

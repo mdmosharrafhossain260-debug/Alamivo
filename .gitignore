@@ -1,0 +1,13 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+.staff-auth.json
+.staff-workspace.json
+.analytics-store.json
+.dedupe-store.json
+.seo-plugins.json
