@@ -17,15 +17,15 @@ export function AdminEpaperTab({
   const { allArticles, savePortalSettings } = useApp();
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 text-xs">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 text-xs">
       <form
         onSubmit={async (e) => {
           e.preventDefault();
           await savePortalSettings(settingsForm);
         }}
-        className="lg:col-span-5 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-5 space-y-3"
+        className="lg:col-span-5 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-3 space-y-2.5"
       >
-        <h2 className="font-serif font-bold text-base border-b border-stone-200 dark:border-stone-800 pb-2">
+        <h2 className="font-serif font-bold text-sm border-b border-stone-200 dark:border-stone-800 pb-1.5">
           Print &amp; Digital E-Paper Metadata
         </h2>
         <div>
@@ -92,15 +92,15 @@ export function AdminEpaperTab({
         </div>
       </form>
 
-      <div className="lg:col-span-7 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-5 space-y-3">
-        <h3 className="font-serif font-bold text-sm border-b border-stone-200 dark:border-stone-800 pb-2">
+      <div className="lg:col-span-7 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-3 space-y-2">
+        <h3 className="font-serif font-bold text-sm border-b border-stone-200 dark:border-stone-800 pb-1.5">
           Today&apos;s Front-Page Stories Ready for Print
         </h3>
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           {allArticles.slice(0, 6).map((art, i) => (
             <div
               key={art.id}
-              className="p-2.5 rounded border border-stone-200 dark:border-stone-800 flex items-center justify-between gap-3"
+              className="p-2 rounded border border-stone-200 dark:border-stone-800 flex items-center justify-between gap-2"
             >
               <div className="min-w-0">
                 <span className="text-[10px] font-bold text-rose-800">
@@ -155,13 +155,13 @@ export function AdminMediaTab({
   }, [allArticles, adSlots]);
 
   return (
-    <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-5 space-y-4 text-xs">
-      <div className="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 pb-2.5">
-        <h2 className="font-serif font-bold text-base">
+    <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-3 space-y-2.5 text-xs">
+      <div className="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 pb-2">
+        <h2 className="font-serif font-bold text-sm">
           Newsroom Media Library ({mediaUrls.length} Assets)
         </h2>
       </div>
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
         {mediaUrls.map((m) => (
           <div
             key={m.url}
@@ -170,7 +170,7 @@ export function AdminMediaTab({
             <div className="aspect-16/10 bg-stone-200 dark:bg-stone-800 overflow-hidden">
               <img src={m.url} alt={m.label} className="w-full h-full object-cover" />
             </div>
-            <div className="p-2.5 space-y-1.5">
+            <div className="p-2 space-y-1">
               <span className="text-[10px] font-bold text-rose-800 dark:text-rose-400 block">
                 {m.source}
               </span>
@@ -217,17 +217,17 @@ export function AdminPhotocardTab({
   const { allArticles } = useApp();
 
   return (
-    <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-5 space-y-4">
-      <div className="border-b border-stone-200 dark:border-stone-800 pb-2.5">
-        <h2 className="font-serif font-bold text-base">
+    <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-3 space-y-2.5">
+      <div className="border-b border-stone-200 dark:border-stone-800 pb-2">
+        <h2 className="font-serif font-bold text-sm">
           Branded Social News Card Studio
         </h2>
-        <p className="text-xs text-stone-500 mt-0.5">
+        <p className="text-[11px] text-stone-500 mt-0.5">
           Select any story below to generate and download square, Facebook landscape, or
           Instagram portrait news cards with custom sponsor bars.
         </p>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
         {allArticles.slice(0, 18).map((art) => (
           <div
             key={art.id}
@@ -241,14 +241,14 @@ export function AdminPhotocardTab({
                   className="w-full h-full object-cover"
                 />
               </div>
-              <div className="p-3 space-y-1">
+              <div className="p-2 space-y-1">
                 <span className="text-[10px] font-bold text-rose-800 dark:text-rose-400">
                   {art.categoryName}
                 </span>
-                <h3 className="font-serif font-bold text-sm leading-snug wrap-break-word">{art.title}</h3>
+                <h3 className="font-serif font-bold text-xs leading-snug wrap-break-word">{art.title}</h3>
               </div>
             </div>
-            <div className="px-3 pb-3">
+            <div className="px-2 pb-2">
               <button
                 type="button"
                 onClick={() => onOpenNewsCardGenerator(art)}

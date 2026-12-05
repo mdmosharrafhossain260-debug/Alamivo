@@ -874,9 +874,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             authorId: String(x.authorId || 'admin'),
             authorName: String(x.authorName || 'ALAMIVO Desk'),
             authorDesignation: x.authorDesignation ? String(x.authorDesignation) : undefined,
-            featuredImage: String(
-              x.featuredImage || '/assets/images/hero_dhaka_metro_1795069583224.jpg',
-            ),
+            featuredImage: (() => {
+              const rawImg = String(x.featuredImage || '').trim();
+              const lower = rawImg.toLowerCase();
+              if (
+                !rawImg ||
+                lower.includes('hero_dhaka_metro_1795069583224') ||
+                lower.includes('bangladesh_news_banner_with_river_sunrise')
+              ) {
+                return '/assets/aistudio/Alamivo_Global_News_Horizon_ad7a4263.png';
+              }
+              return rawImg;
+            })(),
             videoUrl: x.videoUrl ? String(x.videoUrl) : undefined,
             affiliateId: x.affiliateId ? String(x.affiliateId) : undefined,
             imageAlt: x.imageAlt ? String(x.imageAlt) : undefined,
@@ -983,7 +992,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             adType: x.adType ? String(x.adType) : 'banner',
             priority: x.priority !== undefined ? Number(x.priority) : 1,
             adText: x.adText ? String(x.adText) : '',
-            imageUrl: x.imageUrl ? String(x.imageUrl) : '',
+            imageUrl: (() => {
+              const rawAdImg = x.imageUrl ? String(x.imageUrl).trim() : '';
+              const lower = rawAdImg.toLowerCase();
+              if (
+                lower.includes('hero_dhaka_metro_1795069583224') ||
+                lower.includes('bangladesh_news_banner_with_river_sunrise')
+              ) {
+                return '/assets/aistudio/Alamivo_Global_News_Horizon_ad7a4263.png';
+              }
+              return rawAdImg;
+            })(),
             videoUrl: x.videoUrl ? String(x.videoUrl) : undefined,
             targetUrl: x.targetUrl ? String(x.targetUrl) : '',
           };
@@ -1273,42 +1292,79 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       ...activeAffs.filter((af) => defaultAffIds.has(af.id)),
     ];
 
-    return Array.from(mergedMap.values())
-      .map((a) => {
-        const catInfo = catLookup.get((a.categoryId || '').toLowerCase());
-        const matchTokens = new Set(
-          [
-            (a.categoryId || '').toLowerCase(),
-            (a.categoryName || '').toLowerCase(),
-            catInfo?.id || '',
-            catInfo?.slug || '',
-            catInfo?.name || '',
-          ].filter(Boolean),
-        );
+    const bannedImgKeys = new Set<string>([
+      '/assets/aistudio/alamivo_global_news_horizon_ad7a4263.png',
+      '/assets/images/hero_dhaka_metro_1795069583224.jpg',
+      '/assets/aistudio/bangladesh_news_banner_with_river_sunrise_aa821fe4.png',
+    ]);
 
-        let resolvedAff: AffiliateProduct | undefined;
-        if (a.affiliateId) {
-          resolvedAff = activeAffs.find((af) => af.id === a.affiliateId);
-        }
-        if (!resolvedAff) {
-          resolvedAff =
-            prioritizedAffs.find((af) =>
+    const sortedCandidates = Array.from(mergedMap.values()).sort(
+      (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime(),
+    );
+
+    const deduped: Article[] = [];
+    const seenImgKeys = new Set<string>(bannedImgKeys);
+
+    for (const rawArt of sortedCandidates) {
+      const dup = findDuplicateArticle(
+        {
+          id: rawArt.id,
+          title: rawArt.title,
+          slug: rawArt.slug,
+          sourceUrl: rawArt.sourceUrl,
+        },
+        deduped,
+      );
+      if (dup.isDuplicate) continue;
+
+      let resolvedImage = String(rawArt.featuredImage || '').trim();
+      const imgKey = normalizeImageKey(resolvedImage);
+      if (!imgKey || seenImgKeys.has(imgKey)) {
+        resolvedImage = `/api/news/unique-cover/${encodeURIComponent(rawArt.id)}.svg?title=${encodeURIComponent(
+          rawArt.title.slice(0, 90),
+        )}&cat=${encodeURIComponent(rawArt.categoryName || 'International')}`;
+      } else {
+        seenImgKeys.add(imgKey);
+      }
+
+      const catInfo = catLookup.get((rawArt.categoryId || '').toLowerCase());
+      const matchTokens = new Set(
+        [
+          (rawArt.categoryId || '').toLowerCase(),
+          (rawArt.categoryName || '').toLowerCase(),
+          catInfo?.id || '',
+          catInfo?.slug || '',
+          catInfo?.name || '',
+        ].filter(Boolean),
+      );
+
+      let resolvedAff: AffiliateProduct | undefined;
+      if (rawArt.affiliateId) {
+        resolvedAff = activeAffs.find((af) => af.id === rawArt.affiliateId);
+      }
+      if (!resolvedAff) {
+        resolvedAff =
+          prioritizedAffs.find(
+            (af) =>
               Array.isArray(af.targetCategories) &&
               af.targetCategories.some((tc) => matchTokens.has(tc.toLowerCase())),
-            ) ||
-            prioritizedAffs.find((af) =>
+          ) ||
+          prioritizedAffs.find(
+            (af) =>
               Array.isArray(af.targetCategories) &&
               af.targetCategories.some((tc) => tc.toLowerCase() === 'all'),
-            );
-        }
+          );
+      }
 
-        return {
-          ...a,
-          affiliateProduct: resolvedAff,
-          viewCount: (a.viewCount || 0) + (viewIncrements[a.id] || 0),
-        };
-      })
-      .sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
+      deduped.push({
+        ...rawArt,
+        featuredImage: resolvedImage,
+        affiliateProduct: resolvedAff,
+        viewCount: (rawArt.viewCount || 0) + (viewIncrements[rawArt.id] || 0),
+      });
+    }
+
+    return deduped;
   }, [
     cloudArticles,
     cloudCategories,
@@ -1374,8 +1430,41 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     for (const b of Object.values(staffWorkspace.breakingNews)) {
       if (b && b.id && !hiddenSet.has(b.id)) mergedMap.set(b.id, b);
     }
-    return Array.from(mergedMap.values()).sort((a, b) => (a.priority || 1) - (b.priority || 1));
-  }, [cloudBreaking, staffWorkspace.breakingNews, staffWorkspace.deletedBreakingIds, hiddenBreakingIds]);
+
+    const nowMs = Date.now();
+    const linkedArticleIds = new Set(
+      Array.from(mergedMap.values())
+        .map((b) => b.articleId)
+        .filter((id): id is string => Boolean(id)),
+    );
+    for (const art of allArticles) {
+      if (art.status === 'draft' || !art.isBreaking) continue;
+      if (linkedArticleIds.has(art.id)) continue;
+      const autoId = `auto-brk-${art.id}`;
+      if (hiddenSet.has(autoId)) continue;
+      const pubMs = Date.parse(art.publishedAt || '');
+      if (Number.isFinite(pubMs) && nowMs - pubMs < ALERT_TTL_MS && nowMs >= pubMs - 60000) {
+        mergedMap.set(autoId, {
+          id: autoId,
+          title: art.title,
+          articleId: art.id,
+          articleSlug: art.slug,
+          priority: 1,
+          isActive: true,
+          createdAt: art.publishedAt,
+          startTime: art.publishedAt,
+          expiresAt: new Date(pubMs + ALERT_TTL_MS).toISOString(),
+        });
+      }
+    }
+
+    return Array.from(mergedMap.values()).sort((a, b) => {
+      const tA = Date.parse(a.createdAt || a.startTime || a.expiresAt || '0') || 0;
+      const tB = Date.parse(b.createdAt || b.startTime || b.expiresAt || '0') || 0;
+      if (tB !== tA) return tB - tA;
+      return (a.priority || 1) - (b.priority || 1);
+    });
+  }, [cloudBreaking, staffWorkspace.breakingNews, staffWorkspace.deletedBreakingIds, hiddenBreakingIds, allArticles]);
 
   const adSlots = useMemo(() => {
     const mergedMap = new Map<string, AdSlot>();
@@ -1417,7 +1506,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const defaults: SiteSettings = {
       ...seedData.settings,
       allAdsEnabled: seedData.settings.allAdsEnabled !== false,
-      autoSeoSubmit: true,
+      autoSeoSubmit: false,
       googleNewsEnabled: true,
       gscVerificationTag: '',
       sitemapUrl: '/sitemap.xml',
@@ -2102,10 +2191,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
       if (!existingById) {
         const trimmedImg = (article.featuredImage || '').trim();
+        const normImg = normalizeImageKey(trimmedImg);
         if (
           !trimmedImg ||
-          normalizeImageKey(trimmedImg) ===
-            normalizeImageKey('/assets/images/hero_dhaka_metro_1795069583224.jpg')
+          normImg === normalizeImageKey('/assets/aistudio/Alamivo_Global_News_Horizon_ad7a4263.png') ||
+          normImg.includes('hero_dhaka_metro_1795069583224') ||
+          normImg.includes('bangladesh_news_banner_with_river_sunrise')
         ) {
           const reason = 'Original generated or uploaded cover image is required (default image blocked)';
           showToast(reason);
@@ -2190,7 +2281,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         }).catch(() => {});
 
         if (
-          settings.autoSeoSubmit !== false &&
+          settings.autoSeoSubmit === true &&
           usaSeoPluginsRef.current.indexNowInstantPing &&
           basePayload.status === 'published'
         ) {
@@ -2576,11 +2667,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               ) || fallbackCat;
 
             const chosenImage = String(json.generatedImageUrl || '').trim();
+            const chosenNorm = normalizeImageKey(chosenImage);
             if (
               !chosenImage ||
-              normalizeImageKey(chosenImage) ===
-                normalizeImageKey('/assets/images/hero_dhaka_metro_1795069583224.jpg') ||
-              sessionUsedImages.has(normalizeImageKey(chosenImage))
+              chosenNorm ===
+                normalizeImageKey('/assets/aistudio/Alamivo_Global_News_Horizon_ad7a4263.png') ||
+              chosenNorm.includes('hero_dhaka_metro_1795069583224') ||
+              chosenNorm.includes('bangladesh_news_banner_with_river_sunrise') ||
+              sessionUsedImages.has(chosenNorm)
             ) {
               skipped += 1;
               patchJob(i, i + 1, item.title, {

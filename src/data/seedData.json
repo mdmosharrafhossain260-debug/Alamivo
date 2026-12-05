@@ -69,7 +69,7 @@
       "authorId": "author-src-4",
       "authorName": "ALAMIVO Business Bureau",
       "authorDesignation": "Senior Correspondent, ALAMIVO",
-      "featuredImage": "/assets/images/hero_dhaka_metro_1795069583224.jpg",
+      "featuredImage": "/assets/editorial/art-auto-1792224363979-k3oe.svg",
       "imageCaption": "External Trade Momentum: Apparel and IT Exports Reach Fresh Quarterly Milestone — Editorial photograph",
       "imagePhotographer": "ALAMIVO Photo Archive",
       "status": "published",
@@ -184,7 +184,7 @@
       "authorId": "author-src-2",
       "authorName": "ALAMIVO Political Desk",
       "authorDesignation": "Senior Correspondent, ALAMIVO",
-      "featuredImage": "/assets/images/hero_dhaka_metro_1795069583224.jpg",
+      "featuredImage": "/assets/editorial/art-auto-1792224336031-iglh.svg",
       "imageCaption": "Veteran Political Candidate Passes Away Ahead of Sherpur-3 By-Election — Editorial photograph",
       "imagePhotographer": "ALAMIVO Photo Archive",
       "status": "published",
@@ -241,7 +241,7 @@
       "authorId": "author-src-1",
       "authorName": "ALAMIVO Transport Desk",
       "authorDesignation": "Senior Correspondent, ALAMIVO",
-      "featuredImage": "/assets/images/hero_dhaka_metro_1795069583224.jpg",
+      "featuredImage": "/assets/editorial/art-auto-1792224335341-acmq.svg",
       "imageCaption": "Metro Rail Extended Corridor Completes Final Trial Run Ahead of Passenger Launch — Editorial photograph",
       "imagePhotographer": "ALAMIVO Photo Archive",
       "status": "published",
@@ -298,7 +298,7 @@
       "authorId": "user-01",
       "authorName": "ALAMIVO Special Correspondent",
       "authorDesignation": "Senior Correspondent, ALAMIVO",
-      "featuredImage": "/assets/images/sports_cricket_1795069582822.jpg",
+      "featuredImage": "/assets/editorial/art-auto-1791885364951-vve5.svg",
       "imageCaption": "Special Report: Youth Cricket Squad Extends Unbeaten Streak to Face India in Semis — Editorial photograph",
       "imagePhotographer": "ALAMIVO Photo Archive",
       "status": "published",
@@ -414,7 +414,7 @@
       "authorId": "user-01",
       "authorName": "ALAMIVO International Desk",
       "authorDesignation": "Senior Correspondent, ALAMIVO",
-      "featuredImage": "/assets/images/international_summit_1795069582862.jpg",
+      "featuredImage": "/assets/editorial/art-auto-1791885364951-hdek.svg",
       "imageCaption": "Special Report: Global Clean Energy Investment Surges Into Solar and Grid Storage — Editorial photograph",
       "imagePhotographer": "ALAMIVO Photo Archive",
       "status": "published",
@@ -472,7 +472,7 @@
       "authorId": "user-01",
       "authorName": "ALAMIVO Economic Desk",
       "authorDesignation": "Senior Correspondent, ALAMIVO",
-      "featuredImage": "/assets/images/business_chattogram_port_1795069583082.jpg",
+      "featuredImage": "/assets/editorial/art-auto-1791885364951-2e55.svg",
       "imageCaption": "Special Report: Apparel & Software Exports Anchor Trade Resilience — Editorial photograph",
       "imagePhotographer": "ALAMIVO Photo Archive",
       "status": "published",
@@ -530,7 +530,7 @@
       "authorId": "user-01",
       "authorName": "ALAMIVO City Desk",
       "authorDesignation": "Senior Correspondent, ALAMIVO",
-      "featuredImage": "/assets/images/hero_dhaka_metro_1795069583224.jpg",
+      "featuredImage": "/assets/editorial/art-auto-1791885364951-1f93.svg",
       "imageCaption": "Dhaka Metro Extended Route Enters Final Operational Readiness Phase — Editorial photograph",
       "imagePhotographer": "ALAMIVO Photo Archive",
       "status": "published",
@@ -621,7 +621,7 @@
       "authorId": "rep-02",
       "authorName": "Nazmul Hasan",
       "authorDesignation": "Senior Correspondent, ALAMIVO",
-      "featuredImage": "/assets/images/hero_dhaka_metro_1795069583224.jpg",
+      "featuredImage": "/assets/editorial/art-02.svg",
       "imageCaption": "Parliament Passes Three Landmark Public-Interest Reform Bills — Editorial photograph",
       "imagePhotographer": "ALAMIVO Photo Archive",
       "status": "published",
@@ -653,7 +653,7 @@
       "authorId": "rep-03",
       "authorName": "Saikat Barua",
       "authorDesignation": "Senior Correspondent, ALAMIVO",
-      "featuredImage": "/assets/images/business_chattogram_port_1795069583082.jpg",
+      "featuredImage": "/assets/editorial/art-03.svg",
       "imageCaption": "Record Cargo Throughput at Chattogram Port Signals Renewed Trade Confidence — Editorial photograph",
       "imagePhotographer": "ALAMIVO Photo Archive",
       "status": "published",
@@ -717,7 +717,7 @@
       "authorId": "rep-05",
       "authorName": "Asif Iqbal",
       "authorDesignation": "Senior Correspondent, ALAMIVO",
-      "featuredImage": "/assets/images/sports_cricket_1795069582822.jpg",
+      "featuredImage": "/assets/editorial/art-05.svg",
       "imageCaption": "Thrilling Final-Over Victory Puts Tigers on Brink of Series Triumph — Editorial photograph",
       "imagePhotographer": "ALAMIVO Photo Archive",
       "status": "published",
@@ -748,7 +748,7 @@
       "categoryName": "International",
       "authorId": "rep-01",
       "authorName": "Masud Rana",
-      "featuredImage": "/assets/images/politics_parliament_1795069582288.jpg",
+      "featuredImage": "/assets/editorial/art-06.svg",
       "status": "published",
       "isBreaking": false,
       "isFeatured": false,
@@ -812,7 +812,7 @@
       "categoryName": "Entertainment",
       "authorId": "rep-02",
       "authorName": "Nazmul Hasan",
-      "featuredImage": "/assets/images/health_campus_feature_1795069582713.jpg",
+      "featuredImage": "/assets/editorial/art-08.svg",
       "status": "published",
       "isBreaking": false,
       "isFeatured": false,
@@ -844,7 +844,7 @@
       "categoryName": "Lifestyle",
       "authorId": "rep-04",
       "authorName": "Farhana Ahmed",
-      "featuredImage": "/assets/images/entertainment_cinema_1795069582717.jpg",
+      "featuredImage": "/assets/editorial/art-09.svg",
       "status": "published",
       "isBreaking": false,
       "isFeatured": false,
@@ -876,7 +876,7 @@
       "categoryName": "Health",
       "authorId": "rep-03",
       "authorName": "Saikat Barua",
-      "featuredImage": "/assets/images/hero_dhaka_metro_1795069583224.jpg",
+      "featuredImage": "/assets/editorial/art-10.svg",
       "status": "published",
       "isBreaking": false,
       "isFeatured": false,
@@ -908,7 +908,7 @@
       "categoryName": "Bangladesh",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Correspondent",
-      "featuredImage": "/assets/images/health_campus_feature_1795069582713.jpg",
+      "featuredImage": "/assets/editorial/art-21.svg",
       "imageCaption": "Padma Bridge Sets Single-Month Toll Record Amid Southern Industrial Growth — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -940,7 +940,7 @@
       "categoryName": "Bangladesh",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Energy Desk",
-      "featuredImage": "/assets/images/hero_dhaka_metro_1795069583224.jpg",
+      "featuredImage": "/assets/editorial/art-22.svg",
       "imageCaption": "Rooppur Power Plant First Unit Enters Final Commissioning Milestones — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -972,7 +972,7 @@
       "categoryName": "Bangladesh",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Environment Desk",
-      "featuredImage": "/assets/images/politics_parliament_1795069582288.jpg",
+      "featuredImage": "/assets/editorial/art-23.svg",
       "imageCaption": "Sundarbans Conservation Boosted With Automated Camera Traps and River Patrols — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -1004,7 +1004,7 @@
       "categoryName": "Bangladesh",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Regional Desk",
-      "featuredImage": "/assets/images/health_campus_feature_1795069582713.jpg",
+      "featuredImage": "/assets/editorial/art-24.svg",
       "imageCaption": "Sylhet Tea Estates Celebrate Bumper Harvest Backed by Favorable Monsoon Rains — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -1036,7 +1036,7 @@
       "categoryName": "Politics",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Political Desk",
-      "featuredImage": "/assets/images/politics_parliament_1795069582288.jpg",
+      "featuredImage": "/assets/editorial/art-25.svg",
       "imageCaption": "Election Commission Prepares Multi-Party Dialogue on Electoral Modernization — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -1068,7 +1068,7 @@
       "categoryName": "Politics",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Political Desk",
-      "featuredImage": "/assets/images/hero_dhaka_metro_1795069583224.jpg",
+      "featuredImage": "/assets/editorial/art-26.svg",
       "imageCaption": "Major Parties Issue Organizational Directives to Strengthen Grassroots Accountability — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -1100,7 +1100,7 @@
       "categoryName": "Politics",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Policy Desk",
-      "featuredImage": "/assets/images/politics_parliament_1795069582288.jpg",
+      "featuredImage": "/assets/editorial/art-27.svg",
       "imageCaption": "Administrative Reform Taskforce Submits Initial Efficiency Blueprint — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -1132,7 +1132,7 @@
       "categoryName": "Politics",
       "authorId": "rep-01",
       "authorName": "ALAMIVO City Desk",
-      "featuredImage": "/assets/images/hero_dhaka_metro_1795069583224.jpg",
+      "featuredImage": "/assets/editorial/art-28.svg",
       "imageCaption": "High-Level Review Targets Expanded Urban Development Grants for City Corporations — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -1196,7 +1196,7 @@
       "categoryName": "National",
       "authorId": "rep-01",
       "authorName": "ALAMIVO National Desk",
-      "featuredImage": "/assets/images/entertainment_cinema_1795069582717.jpg",
+      "featuredImage": "/assets/editorial/art-30.svg",
       "imageCaption": "Commemorative Postage Stamps and Silver Coin Unveiled at Historic Ceremony — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -1228,7 +1228,7 @@
       "categoryName": "National",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Culture Desk",
-      "featuredImage": "/assets/images/health_campus_feature_1795069582713.jpg",
+      "featuredImage": "/assets/editorial/art-31.svg",
       "imageCaption": "National Library Launches Modernized Reading Halls and Nationwide E-Book Portal — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -1260,7 +1260,7 @@
       "categoryName": "National",
       "authorId": "rep-01",
       "authorName": "ALAMIVO National Desk",
-      "featuredImage": "/assets/images/international_summit_1795069582862.jpg",
+      "featuredImage": "/assets/editorial/art-32.svg",
       "imageCaption": "Emergency Readiness: New Fire Stations and Disaster Hubs Commissioned Nationwide — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -1292,7 +1292,7 @@
       "categoryName": "National",
       "authorId": "rep-01",
       "authorName": "ALAMIVO National Desk",
-      "featuredImage": "/assets/images/hero_dhaka_metro_1795069583224.jpg",
+      "featuredImage": "/assets/editorial/art-33.svg",
       "imageCaption": "Coastal Embankment Mega-Project Approved to Shield Vulnerable Shorelines — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -1324,7 +1324,7 @@
       "categoryName": "International",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Europe Bureau",
-      "featuredImage": "/assets/images/politics_parliament_1795069582288.jpg",
+      "featuredImage": "/assets/editorial/art-34.svg",
       "imageCaption": "European Union Signs Landmark Cross-Border Clean Grid and Renewables Pact — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -1356,7 +1356,7 @@
       "categoryName": "International",
       "authorId": "rep-01",
       "authorName": "ALAMIVO World Desk",
-      "featuredImage": "/assets/images/international_summit_1795069582862.jpg",
+      "featuredImage": "/assets/editorial/art-35.svg",
       "imageCaption": "International Mediators Convene Fresh Round of Middle East Ceasefire Talks — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -1388,7 +1388,7 @@
       "categoryName": "International",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Global Economy Desk",
-      "featuredImage": "/assets/images/politics_parliament_1795069582288.jpg",
+      "featuredImage": "/assets/editorial/art-36.svg",
       "imageCaption": "Asian Development Bank Unveils Expanded Climate Resilience Fund for Region — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -1420,7 +1420,7 @@
       "categoryName": "International",
       "authorId": "rep-01",
       "authorName": "ALAMIVO World Desk",
-      "featuredImage": "/assets/images/international_summit_1795069582862.jpg",
+      "featuredImage": "/assets/editorial/art-37.svg",
       "imageCaption": "Developing Economies Press for Equitable Tariff Rules at Global Trade Summit — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -1452,7 +1452,7 @@
       "categoryName": "Economy",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Economy Desk",
-      "featuredImage": "/assets/images/hero_dhaka_metro_1795069583224.jpg",
+      "featuredImage": "/assets/editorial/art-38.svg",
       "imageCaption": "Rising Remittance Inflows Bolster Foreign Exchange Reserves and Banking Liquidity — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -1484,7 +1484,7 @@
       "categoryName": "Economy",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Economy Desk",
-      "featuredImage": "/assets/images/business_chattogram_port_1795069583082.jpg",
+      "featuredImage": "/assets/editorial/art-39.svg",
       "imageCaption": "Export Promotion Bureau Rolls Out Targeted Support Package for Emerging Sectors — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -1516,7 +1516,7 @@
       "categoryName": "Economy",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Finance Desk",
-      "featuredImage": "/assets/images/hero_dhaka_metro_1795069583224.jpg",
+      "featuredImage": "/assets/editorial/art-40.svg",
       "imageCaption": "Central Bank Directs Lenders to Expand Collateral-Light Credit for SMEs — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -1548,7 +1548,7 @@
       "categoryName": "Economy",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Economy Desk",
-      "featuredImage": "/assets/images/business_chattogram_port_1795069583082.jpg",
+      "featuredImage": "/assets/editorial/art-41.svg",
       "imageCaption": "Direct Farmers’ Markets Expand to Cut Middlemen Markups in Fresh Produce — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -1580,7 +1580,7 @@
       "categoryName": "Business",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Markets Desk",
-      "featuredImage": "/assets/images/tech_dhaka_lab_1795069582524.jpg",
+      "featuredImage": "/assets/editorial/art-42.svg",
       "imageCaption": "Equities Rally Broadly as Daily Turnover Crosses Billion-Unit Milestone — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -1612,7 +1612,7 @@
       "categoryName": "Business",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Business Desk",
-      "featuredImage": "/assets/images/business_chattogram_port_1795069583082.jpg",
+      "featuredImage": "/assets/editorial/art-43.svg",
       "imageCaption": "Commerce Ministry Enforces Stricter Digital Consumer Protection Rules in E-Commerce — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -1644,7 +1644,7 @@
       "categoryName": "Business",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Business Desk",
-      "featuredImage": "/assets/images/tech_dhaka_lab_1795069582524.jpg",
+      "featuredImage": "/assets/editorial/art-44.svg",
       "imageCaption": "Apparel Sector Leads Globally in LEED-Certified Green Manufacturing Plants — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -1676,7 +1676,7 @@
       "categoryName": "Business",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Business Desk",
-      "featuredImage": "/assets/images/business_chattogram_port_1795069583082.jpg",
+      "featuredImage": "/assets/editorial/art-45.svg",
       "imageCaption": "Domestic Electronics Makers Open Automated Assembly Lines for Export Expansion — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -1708,7 +1708,7 @@
       "categoryName": "Business",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Business Desk",
-      "featuredImage": "/assets/images/tech_dhaka_lab_1795069582524.jpg",
+      "featuredImage": "/assets/editorial/art-46.svg",
       "imageCaption": "Industry Leaders Push for Full Modernization of Tannery Effluent Treatment — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -1740,7 +1740,7 @@
       "categoryName": "Technology",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Tech Desk",
-      "featuredImage": "/assets/images/health_campus_feature_1795069582713.jpg",
+      "featuredImage": "/assets/editorial/art-47.svg",
       "imageCaption": "Engineers Launch Open-Source Natural Language AI Platform for South Asian Languages — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -1772,7 +1772,7 @@
       "categoryName": "Technology",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Tech Desk",
-      "featuredImage": "/assets/images/international_summit_1795069582862.jpg",
+      "featuredImage": "/assets/editorial/art-48.svg",
       "imageCaption": "Nationwide Cybersecurity Hackathon Mobilizes University Talent to Harden Defenses — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -1804,7 +1804,7 @@
       "categoryName": "Technology",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Tech Desk",
-      "featuredImage": "/assets/images/hero_dhaka_metro_1795069583224.jpg",
+      "featuredImage": "/assets/editorial/art-49.svg",
       "imageCaption": "Precision Agricultural Drones Complete Successful Crop-Monitoring Pilot — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -1836,7 +1836,7 @@
       "categoryName": "Technology",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Tech Desk",
-      "featuredImage": "/assets/images/politics_parliament_1795069582288.jpg",
+      "featuredImage": "/assets/editorial/art-50.svg",
       "imageCaption": "High-Speed Fiber Broadband Connects Rural Classrooms for Interactive STEM Learning — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -1868,7 +1868,7 @@
       "categoryName": "Sports",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Sports Desk",
-      "featuredImage": "/assets/images/sports_cricket_1795069582822.jpg",
+      "featuredImage": "/assets/editorial/art-51.svg",
       "imageCaption": "Historic Rivals Set for Blockbuster National Football Championship Final — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -1900,7 +1900,7 @@
       "categoryName": "Sports",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Sports Desk",
-      "featuredImage": "/assets/images/entertainment_cinema_1795069582717.jpg",
+      "featuredImage": "/assets/editorial/art-52.svg",
       "imageCaption": "Grandmasters Deliver Standout Performances at World Chess Olympiad — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -1932,7 +1932,7 @@
       "categoryName": "Sports",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Sports Desk",
-      "featuredImage": "/assets/images/sports_cricket_1795069582822.jpg",
+      "featuredImage": "/assets/editorial/art-53.svg",
       "imageCaption": "Women’s T20 Squad Clinches Historic Win With Sensational Death Bowling — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -1964,7 +1964,7 @@
       "categoryName": "Sports",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Sports Desk",
-      "featuredImage": "/assets/images/entertainment_cinema_1795069582717.jpg",
+      "featuredImage": "/assets/editorial/art-54.svg",
       "imageCaption": "National Stadium Renovation Nears Completion Ahead of International Fixtures — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -1996,7 +1996,7 @@
       "categoryName": "Entertainment",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Culture Desk",
-      "featuredImage": "/assets/images/entertainment_cinema_1795069582717.jpg",
+      "featuredImage": "/assets/editorial/art-55.svg",
       "imageCaption": "Independent Documentary Selected for Main Competition at Global Film Festival — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -2028,7 +2028,7 @@
       "categoryName": "Entertainment",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Culture Desk",
-      "featuredImage": "/assets/images/health_campus_feature_1795069582713.jpg",
+      "featuredImage": "/assets/editorial/art-56.svg",
       "imageCaption": "Digital Sound Archive Preserves Centuries of Folk Music and Rare Ballads — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -2060,7 +2060,7 @@
       "categoryName": "Entertainment",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Culture Desk",
-      "featuredImage": "/assets/images/entertainment_cinema_1795069582717.jpg",
+      "featuredImage": "/assets/editorial/art-57.svg",
       "imageCaption": "Opening Night of National Theater Festival Captivates Audience With Classic Drama — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -2092,7 +2092,7 @@
       "categoryName": "Entertainment",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Entertainment Desk",
-      "featuredImage": "/assets/images/health_campus_feature_1795069582713.jpg",
+      "featuredImage": "/assets/editorial/art-58.svg",
       "imageCaption": "Original Thriller Series Sparks Streaming Surge Across OTT Platforms — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -2124,7 +2124,7 @@
       "categoryName": "Education",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Education Desk",
-      "featuredImage": "/assets/images/health_campus_feature_1795069582713.jpg",
+      "featuredImage": "/assets/editorial/art-59.svg",
       "imageCaption": "University Grants Panel Recommends 35% Boost in Applied Research Funding — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -2156,7 +2156,7 @@
       "categoryName": "Education",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Education Desk",
-      "featuredImage": "/assets/images/tech_dhaka_lab_1795069582524.jpg",
+      "featuredImage": "/assets/editorial/art-60.svg",
       "imageCaption": "Primary Schools Integrate Foundational Coding Alongside Mother-Tongue Literacy — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -2188,7 +2188,7 @@
       "categoryName": "Education",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Education Desk",
-      "featuredImage": "/assets/images/health_campus_feature_1795069582713.jpg",
+      "featuredImage": "/assets/editorial/art-61.svg",
       "imageCaption": "Polytechnic Institutes Partner With Manufacturers for Paid Apprenticeships — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -2220,7 +2220,7 @@
       "categoryName": "Education",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Education Desk",
-      "featuredImage": "/assets/images/tech_dhaka_lab_1795069582524.jpg",
+      "featuredImage": "/assets/editorial/art-62.svg",
       "imageCaption": "Merit Scholarship Program Launches to Support First-Generation STEM Scholars — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -2252,7 +2252,7 @@
       "categoryName": "Lifestyle",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Lifestyle Desk",
-      "featuredImage": "/assets/images/entertainment_cinema_1795069582717.jpg",
+      "featuredImage": "/assets/editorial/art-63.svg",
       "imageCaption": "Morning Movement & Balanced Whole Foods: Simple Habits to Beat Midday Fatigue — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -2284,7 +2284,7 @@
       "categoryName": "Lifestyle",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Lifestyle Desk",
-      "featuredImage": "/assets/images/health_campus_feature_1795069582713.jpg",
+      "featuredImage": "/assets/editorial/art-64.svg",
       "imageCaption": "Modern Jamdani & Handloom Runway Showcase Captivates Design Enthusiasts — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -2316,7 +2316,7 @@
       "categoryName": "Lifestyle",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Lifestyle Desk",
-      "featuredImage": "/assets/images/entertainment_cinema_1795069582717.jpg",
+      "featuredImage": "/assets/editorial/art-65.svg",
       "imageCaption": "Urban Balcony & Rooftop Kitchen Gardens Flourish Across Crowded Cities — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -2348,7 +2348,7 @@
       "categoryName": "Lifestyle",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Travel Desk",
-      "featuredImage": "/assets/images/health_campus_feature_1795069582713.jpg",
+      "featuredImage": "/assets/editorial/art-66.svg",
       "imageCaption": "Eco-Trails in Sajek and Bandarban Emerge as Top Sustainable Travel Destinations — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -2380,7 +2380,7 @@
       "categoryName": "Health",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Health Desk",
-      "featuredImage": "/assets/images/health_campus_feature_1795069582713.jpg",
+      "featuredImage": "/assets/editorial/art-67.svg",
       "imageCaption": "Salt Moderation and Daily Brisk Walking Essential to Controlling Blood Pressure — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -2412,7 +2412,7 @@
       "categoryName": "Health",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Health Desk",
-      "featuredImage": "/assets/images/hero_dhaka_metro_1795069583224.jpg",
+      "featuredImage": "/assets/editorial/art-68.svg",
       "imageCaption": "Rural Community Clinics Roll Out Telemedicine Consoles and Free Essential Medicines — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -2444,7 +2444,7 @@
       "categoryName": "Health",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Health Desk",
-      "featuredImage": "/assets/images/health_campus_feature_1795069582713.jpg",
+      "featuredImage": "/assets/editorial/art-69.svg",
       "imageCaption": "Nationwide Maternal and Child Immunization Campaign Enters Next Phase — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -2476,7 +2476,7 @@
       "categoryName": "Health",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Health Desk",
-      "featuredImage": "/assets/images/hero_dhaka_metro_1795069583224.jpg",
+      "featuredImage": "/assets/editorial/art-70.svg",
       "imageCaption": "Free Eye Care & Cataract Surgery Camps Restore Sight for Hundreds of Seniors — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -2508,7 +2508,7 @@
       "categoryName": "Crime & Law",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Crime Desk",
-      "featuredImage": "/assets/images/hero_dhaka_metro_1795069583224.jpg",
+      "featuredImage": "/assets/editorial/art-71.svg",
       "imageCaption": "Cyber Crime Unit Busts Online Financial Fraud Ring, Arrests Four Masterminds — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -2540,7 +2540,7 @@
       "categoryName": "Crime & Law",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Crime Desk",
-      "featuredImage": "/assets/images/politics_parliament_1795069582288.jpg",
+      "featuredImage": "/assets/editorial/art-72.svg",
       "imageCaption": "Customs Intelligence Seizes Contraband Consignments in Border Enforcement Drive — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -2572,7 +2572,7 @@
       "categoryName": "Crime & Law",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Crime Desk",
-      "featuredImage": "/assets/images/hero_dhaka_metro_1795069583224.jpg",
+      "featuredImage": "/assets/editorial/art-73.svg",
       "imageCaption": "Coordinated Anti-Narcotics Operations Yield Major Seizures Across Transit Hubs — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -2604,7 +2604,7 @@
       "categoryName": "Crime & Law",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Crime Desk",
-      "featuredImage": "/assets/images/politics_parliament_1795069582288.jpg",
+      "featuredImage": "/assets/editorial/art-74.svg",
       "imageCaption": "Mobile Courts Penalize Transport Overcharging and Unfit Vehicles on Highways — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -2636,7 +2636,7 @@
       "categoryName": "Crime & Law",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Investigative Unit",
-      "featuredImage": "/assets/images/hero_dhaka_metro_1795069583224.jpg",
+      "featuredImage": "/assets/editorial/art-75.svg",
       "imageCaption": "Special Investigation: Tracing Unregulated Sand Extraction Along Riverbanks — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -2668,7 +2668,7 @@
       "categoryName": "Opinion",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Editorial Board",
-      "featuredImage": "/assets/images/international_summit_1795069582862.jpg",
+      "featuredImage": "/assets/editorial/art-76.svg",
       "imageCaption": "Opinion: Ethical Journalism and Verification Standards in the Age of Deepfakes — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -2700,7 +2700,7 @@
       "categoryName": "Opinion",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Opinion Desk",
-      "featuredImage": "/assets/images/politics_parliament_1795069582288.jpg",
+      "featuredImage": "/assets/editorial/art-77.svg",
       "imageCaption": "Opinion: Reimagining Sustainable Urban Growth and Livable Density — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -2732,7 +2732,7 @@
       "categoryName": "Opinion",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Opinion Desk",
-      "featuredImage": "/assets/images/international_summit_1795069582862.jpg",
+      "featuredImage": "/assets/editorial/art-78.svg",
       "imageCaption": "Opinion: Modernizing Agriculture Is the Foundation of Long-Term Food Security — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -2764,7 +2764,7 @@
       "categoryName": "Opinion",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Opinion Desk",
-      "featuredImage": "/assets/images/politics_parliament_1795069582288.jpg",
+      "featuredImage": "/assets/editorial/art-79.svg",
       "imageCaption": "Opinion: Unlocking Youth Entrepreneurship Through Seed Capital and Fair Rules — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -2796,7 +2796,7 @@
       "categoryName": "Opinion",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Editorial Board",
-      "featuredImage": "/assets/images/international_summit_1795069582862.jpg",
+      "featuredImage": "/assets/editorial/art-80.svg",
       "imageCaption": "Opinion: Bridging the Urban-Rural Digital Divide Through Public Libraries — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -2828,7 +2828,7 @@
       "categoryName": "Faith & Heritage",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Faith & Heritage Desk",
-      "featuredImage": "/assets/images/hero_dhaka_metro_1795069583224.jpg",
+      "featuredImage": "/assets/editorial/art-81.svg",
       "imageCaption": "Friday Sermons Emphasize Social Peace, Compassion, and Community Solidarity — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -2860,7 +2860,7 @@
       "categoryName": "Faith & Heritage",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Heritage Desk",
-      "featuredImage": "/assets/images/politics_parliament_1795069582288.jpg",
+      "featuredImage": "/assets/editorial/art-82.svg",
       "imageCaption": "Restoring the Century-Old Architectural Heritage of Historic Lalbagh Mosque — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -2892,7 +2892,7 @@
       "categoryName": "Faith & Heritage",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Community Desk",
-      "featuredImage": "/assets/images/business_chattogram_port_1795069583082.jpg",
+      "featuredImage": "/assets/editorial/art-83.svg",
       "imageCaption": "Festive Harmony: Communities Celebrate Cultural Gatherings With Shared Warmth — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -2924,7 +2924,7 @@
       "categoryName": "Faith & Heritage",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Society Desk",
-      "featuredImage": "/assets/images/sports_cricket_1795069582822.jpg",
+      "featuredImage": "/assets/editorial/art-84.svg",
       "imageCaption": "Structured Community Philanthropy Channels Education Grants to Rural Students — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -2956,7 +2956,7 @@
       "categoryName": "Faith & Heritage",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Heritage Desk",
-      "featuredImage": "/assets/images/tech_dhaka_lab_1795069582524.jpg",
+      "featuredImage": "/assets/editorial/art-85.svg",
       "imageCaption": "Heritage Dispatch: Preserving Living Interfaith Craft Traditions in River Towns — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -2988,7 +2988,7 @@
       "categoryName": "Jobs & Career",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Careers Desk",
-      "featuredImage": "/assets/images/tech_dhaka_lab_1795069582524.jpg",
+      "featuredImage": "/assets/editorial/art-86.svg",
       "imageCaption": "Public Service Commission Announces New Recruitment Circular Across Civil Cadres — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -3020,7 +3020,7 @@
       "categoryName": "Jobs & Career",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Careers Desk",
-      "featuredImage": "/assets/images/business_chattogram_port_1795069583082.jpg",
+      "featuredImage": "/assets/editorial/art-87.svg",
       "imageCaption": "Essential Preparation Strategy for Banking Sector Written and Viva Examinations — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -3052,7 +3052,7 @@
       "categoryName": "Jobs & Career",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Careers Desk",
-      "featuredImage": "/assets/images/tech_dhaka_lab_1795069582524.jpg",
+      "featuredImage": "/assets/editorial/art-88.svg",
       "imageCaption": "Young Tech Freelancers Climb Global Rankings in UI Design, Cloud, and AI — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -3084,7 +3084,7 @@
       "categoryName": "Jobs & Career",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Careers Desk",
-      "featuredImage": "/assets/images/business_chattogram_port_1795069583082.jpg",
+      "featuredImage": "/assets/editorial/art-89.svg",
       "imageCaption": "Free Capital Career Fair Connects Thousands of Graduates With Leading Employers — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -3116,7 +3116,7 @@
       "categoryName": "Jobs & Career",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Careers Desk",
-      "featuredImage": "/assets/images/tech_dhaka_lab_1795069582524.jpg",
+      "featuredImage": "/assets/editorial/art-90.svg",
       "imageCaption": "Special Careers Report: How Green Engineering Skills Are Reshaping Hiring — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -3148,7 +3148,7 @@
       "categoryName": "Special Reports",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Special Reports Unit",
-      "featuredImage": "/assets/images/international_summit_1795069582862.jpg",
+      "featuredImage": "/assets/editorial/art-91.svg",
       "imageCaption": "Climate Resilience: Life and Hope on Emerging River Islands of the Meghna Estuary — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -3180,7 +3180,7 @@
       "categoryName": "Special Reports",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Environment Desk",
-      "featuredImage": "/assets/images/hero_dhaka_metro_1795069583224.jpg",
+      "featuredImage": "/assets/editorial/art-92.svg",
       "imageCaption": "River Restoration Drive Clears Tonnes of Waste and Plants Native Trees Along Banks — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -3212,7 +3212,7 @@
       "categoryName": "Special Reports",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Features Desk",
-      "featuredImage": "/assets/images/international_summit_1795069582862.jpg",
+      "featuredImage": "/assets/editorial/art-93.svg",
       "imageCaption": "Rural Women Artisans Build Cooperative Export Business Around Handcrafted Textiles — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -3244,7 +3244,7 @@
       "categoryName": "Special Reports",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Special Reports Unit",
-      "featuredImage": "/assets/images/hero_dhaka_metro_1795069583224.jpg",
+      "featuredImage": "/assets/editorial/art-94.svg",
       "imageCaption": "Weavers Rally to Safeguard Century-Old Handloom Heritage From Extinction — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -3276,7 +3276,7 @@
       "categoryName": "Special Reports",
       "authorId": "rep-01",
       "authorName": "ALAMIVO Special Reports Unit",
-      "featuredImage": "/assets/images/international_summit_1795069582862.jpg",
+      "featuredImage": "/assets/editorial/art-95.svg",
       "imageCaption": "Special Feature: Inside the Volunteers Preserving Rare Botanical Seeds for Future Generations — Editorial photograph",
       "status": "published",
       "isBreaking": false,
@@ -3309,12 +3309,42 @@
       "isActive": true,
       "postCount": 8,
       "subCategories": [
-        { "id": "dhaka", "name": "Dhaka", "slug": "dhaka", "showInMenu": true },
-        { "id": "chattogram", "name": "Chattogram", "slug": "chattogram", "showInMenu": true },
-        { "id": "rajshahi", "name": "Rajshahi", "slug": "rajshahi", "showInMenu": true },
-        { "id": "khulna", "name": "Khulna", "slug": "khulna", "showInMenu": true },
-        { "id": "sylhet", "name": "Sylhet", "slug": "sylhet", "showInMenu": true },
-        { "id": "barishal-rangpur", "name": "Districts & Diaspora", "slug": "districts-diaspora", "showInMenu": true }
+        {
+          "id": "dhaka",
+          "name": "Dhaka",
+          "slug": "dhaka",
+          "showInMenu": true
+        },
+        {
+          "id": "chattogram",
+          "name": "Chattogram",
+          "slug": "chattogram",
+          "showInMenu": true
+        },
+        {
+          "id": "rajshahi",
+          "name": "Rajshahi",
+          "slug": "rajshahi",
+          "showInMenu": true
+        },
+        {
+          "id": "khulna",
+          "name": "Khulna",
+          "slug": "khulna",
+          "showInMenu": true
+        },
+        {
+          "id": "sylhet",
+          "name": "Sylhet",
+          "slug": "sylhet",
+          "showInMenu": true
+        },
+        {
+          "id": "barishal-rangpur",
+          "name": "Districts & Diaspora",
+          "slug": "districts-diaspora",
+          "showInMenu": true
+        }
       ],
       "description": "Latest national developments, urban transit, infrastructure, and civic affairs across Bangladesh."
     },
@@ -3327,12 +3357,42 @@
       "isActive": true,
       "postCount": 7,
       "subCategories": [
-        { "id": "parliament", "name": "Parliament", "slug": "parliament", "showInMenu": true },
-        { "id": "election", "name": "Elections & Voting", "slug": "election", "showInMenu": true },
-        { "id": "parties", "name": "Political Parties", "slug": "parties", "showInMenu": true },
-        { "id": "governance", "name": "Governance & Policy", "slug": "governance", "showInMenu": true },
-        { "id": "diplomacy-pol", "name": "Foreign Policy", "slug": "foreign-policy", "showInMenu": true },
-        { "id": "reforms", "name": "Constitutional Affairs", "slug": "constitutional-affairs", "showInMenu": true }
+        {
+          "id": "parliament",
+          "name": "Parliament",
+          "slug": "parliament",
+          "showInMenu": true
+        },
+        {
+          "id": "election",
+          "name": "Elections & Voting",
+          "slug": "election",
+          "showInMenu": true
+        },
+        {
+          "id": "parties",
+          "name": "Political Parties",
+          "slug": "parties",
+          "showInMenu": true
+        },
+        {
+          "id": "governance",
+          "name": "Governance & Policy",
+          "slug": "governance",
+          "showInMenu": true
+        },
+        {
+          "id": "diplomacy-pol",
+          "name": "Foreign Policy",
+          "slug": "foreign-policy",
+          "showInMenu": true
+        },
+        {
+          "id": "reforms",
+          "name": "Constitutional Affairs",
+          "slug": "constitutional-affairs",
+          "showInMenu": true
+        }
       ],
       "description": "Parliamentary sessions, electoral policy, governance reforms, and party affairs."
     },
@@ -3345,12 +3405,42 @@
       "isActive": true,
       "postCount": 6,
       "subCategories": [
-        { "id": "administration", "name": "Administration", "slug": "administration", "showInMenu": true },
-        { "id": "law_justice", "name": "Law & Judiciary", "slug": "law-justice", "showInMenu": true },
-        { "id": "infrastructure", "name": "Infrastructure & Transport", "slug": "infrastructure", "showInMenu": true },
-        { "id": "agriculture", "name": "Agriculture & Food", "slug": "agriculture", "showInMenu": true },
-        { "id": "environment-nat", "name": "Environment & River", "slug": "environment-river", "showInMenu": true },
-        { "id": "civic-services", "name": "Civic Services", "slug": "civic-services", "showInMenu": true }
+        {
+          "id": "administration",
+          "name": "Administration",
+          "slug": "administration",
+          "showInMenu": true
+        },
+        {
+          "id": "law_justice",
+          "name": "Law & Judiciary",
+          "slug": "law-justice",
+          "showInMenu": true
+        },
+        {
+          "id": "infrastructure",
+          "name": "Infrastructure & Transport",
+          "slug": "infrastructure",
+          "showInMenu": true
+        },
+        {
+          "id": "agriculture",
+          "name": "Agriculture & Food",
+          "slug": "agriculture",
+          "showInMenu": true
+        },
+        {
+          "id": "environment-nat",
+          "name": "Environment & River",
+          "slug": "environment-river",
+          "showInMenu": true
+        },
+        {
+          "id": "civic-services",
+          "name": "Civic Services",
+          "slug": "civic-services",
+          "showInMenu": true
+        }
       ],
       "description": "Public administration, judiciary, civil infrastructure, and nationwide civic initiatives."
     },
@@ -3363,12 +3453,42 @@
       "isActive": true,
       "postCount": 6,
       "subCategories": [
-        { "id": "asia", "name": "Asia-Pacific", "slug": "asia", "showInMenu": true },
-        { "id": "middle_east", "name": "Middle East", "slug": "middle-east", "showInMenu": true },
-        { "id": "europe_america", "name": "Europe & Americas", "slug": "europe-america", "showInMenu": true },
-        { "id": "africa", "name": "Africa", "slug": "africa", "showInMenu": true },
-        { "id": "united-nations", "name": "UN & Diplomacy", "slug": "united-nations", "showInMenu": true },
-        { "id": "climate-world", "name": "Global Climate", "slug": "global-climate", "showInMenu": true }
+        {
+          "id": "asia",
+          "name": "Asia-Pacific",
+          "slug": "asia",
+          "showInMenu": true
+        },
+        {
+          "id": "middle_east",
+          "name": "Middle East",
+          "slug": "middle-east",
+          "showInMenu": true
+        },
+        {
+          "id": "europe_america",
+          "name": "Europe & Americas",
+          "slug": "europe-america",
+          "showInMenu": true
+        },
+        {
+          "id": "africa",
+          "name": "Africa",
+          "slug": "africa",
+          "showInMenu": true
+        },
+        {
+          "id": "united-nations",
+          "name": "UN & Diplomacy",
+          "slug": "united-nations",
+          "showInMenu": true
+        },
+        {
+          "id": "climate-world",
+          "name": "Global Climate",
+          "slug": "global-climate",
+          "showInMenu": true
+        }
       ],
       "description": "Global diplomacy, multilateral summits, climate treaties, and regional geopolitics."
     },
@@ -3381,12 +3501,42 @@
       "isActive": true,
       "postCount": 6,
       "subCategories": [
-        { "id": "banking", "name": "Banking & Central Banks", "slug": "banking", "showInMenu": true },
-        { "id": "budget", "name": "Budget & Fiscal Policy", "slug": "budget", "showInMenu": true },
-        { "id": "inflation", "name": "Inflation & Prices", "slug": "market-price", "showInMenu": true },
-        { "id": "remittance", "name": "Remittance & FX", "slug": "remittance-fx", "showInMenu": true },
-        { "id": "energy-econ", "name": "Energy & Commodities", "slug": "energy-commodities", "showInMenu": true },
-        { "id": "global-trade", "name": "Global Macro", "slug": "global-macro", "showInMenu": true }
+        {
+          "id": "banking",
+          "name": "Banking & Central Banks",
+          "slug": "banking",
+          "showInMenu": true
+        },
+        {
+          "id": "budget",
+          "name": "Budget & Fiscal Policy",
+          "slug": "budget",
+          "showInMenu": true
+        },
+        {
+          "id": "inflation",
+          "name": "Inflation & Prices",
+          "slug": "market-price",
+          "showInMenu": true
+        },
+        {
+          "id": "remittance",
+          "name": "Remittance & FX",
+          "slug": "remittance-fx",
+          "showInMenu": true
+        },
+        {
+          "id": "energy-econ",
+          "name": "Energy & Commodities",
+          "slug": "energy-commodities",
+          "showInMenu": true
+        },
+        {
+          "id": "global-trade",
+          "name": "Global Macro",
+          "slug": "global-macro",
+          "showInMenu": true
+        }
       ],
       "description": "Macroeconomic policy, central banking, remittances, trade balances, and public budgets."
     },
@@ -3399,12 +3549,42 @@
       "isActive": true,
       "postCount": 5,
       "subCategories": [
-        { "id": "stock_market", "name": "Stock Markets", "slug": "stock-market", "showInMenu": true },
-        { "id": "rmg", "name": "Apparel & Manufacturing", "slug": "rmg", "showInMenu": true },
-        { "id": "trade", "name": "Shipping & Ports", "slug": "trade", "showInMenu": true },
-        { "id": "corporate", "name": "Corporate & M&A", "slug": "corporate", "showInMenu": true },
-        { "id": "real-estate", "name": "Real Estate", "slug": "real-estate", "showInMenu": true },
-        { "id": "entrepreneurship", "name": "SMEs & Founders", "slug": "entrepreneurship", "showInMenu": true }
+        {
+          "id": "stock_market",
+          "name": "Stock Markets",
+          "slug": "stock-market",
+          "showInMenu": true
+        },
+        {
+          "id": "rmg",
+          "name": "Apparel & Manufacturing",
+          "slug": "rmg",
+          "showInMenu": true
+        },
+        {
+          "id": "trade",
+          "name": "Shipping & Ports",
+          "slug": "trade",
+          "showInMenu": true
+        },
+        {
+          "id": "corporate",
+          "name": "Corporate & M&A",
+          "slug": "corporate",
+          "showInMenu": true
+        },
+        {
+          "id": "real-estate",
+          "name": "Real Estate",
+          "slug": "real-estate",
+          "showInMenu": true
+        },
+        {
+          "id": "entrepreneurship",
+          "name": "SMEs & Founders",
+          "slug": "entrepreneurship",
+          "showInMenu": true
+        }
       ],
       "description": "Capital markets, garment manufacturing, port logistics, startups, and corporate growth."
     },
@@ -3417,12 +3597,42 @@
       "isActive": true,
       "postCount": 6,
       "subCategories": [
-        { "id": "ai", "name": "Artificial Intelligence", "slug": "ai", "showInMenu": true },
-        { "id": "gadgets", "name": "Gadgets & Devices", "slug": "gadgets", "showInMenu": true },
-        { "id": "startup", "name": "Startups & Venture", "slug": "startup", "showInMenu": true },
-        { "id": "cybersecurity", "name": "Cybersecurity", "slug": "cybersecurity", "showInMenu": true },
-        { "id": "science-space", "name": "Science & Space", "slug": "science-space", "showInMenu": true },
-        { "id": "telecom-cloud", "name": "Cloud & Telecom", "slug": "cloud-telecom", "showInMenu": true }
+        {
+          "id": "ai",
+          "name": "Artificial Intelligence",
+          "slug": "ai",
+          "showInMenu": true
+        },
+        {
+          "id": "gadgets",
+          "name": "Gadgets & Devices",
+          "slug": "gadgets",
+          "showInMenu": true
+        },
+        {
+          "id": "startup",
+          "name": "Startups & Venture",
+          "slug": "startup",
+          "showInMenu": true
+        },
+        {
+          "id": "cybersecurity",
+          "name": "Cybersecurity",
+          "slug": "cybersecurity",
+          "showInMenu": true
+        },
+        {
+          "id": "science-space",
+          "name": "Science & Space",
+          "slug": "science-space",
+          "showInMenu": true
+        },
+        {
+          "id": "telecom-cloud",
+          "name": "Cloud & Telecom",
+          "slug": "cloud-telecom",
+          "showInMenu": true
+        }
       ],
       "description": "Artificial intelligence, software exports, cybersecurity, consumer tech, and smart infrastructure."
     },
@@ -3435,12 +3645,42 @@
       "isActive": true,
       "postCount": 6,
       "subCategories": [
-        { "id": "cricket", "name": "Cricket", "slug": "cricket", "showInMenu": true },
-        { "id": "football", "name": "Football", "slug": "football", "showInMenu": true },
-        { "id": "tennis", "name": "Tennis", "slug": "tennis", "showInMenu": true },
-        { "id": "athletics", "name": "Olympics & Athletics", "slug": "olympics-athletics", "showInMenu": true },
-        { "id": "motorsport", "name": "Motorsport & F1", "slug": "motorsport", "showInMenu": true },
-        { "id": "chess-more", "name": "Chess & Indoor", "slug": "chess-indoor", "showInMenu": true }
+        {
+          "id": "cricket",
+          "name": "Cricket",
+          "slug": "cricket",
+          "showInMenu": true
+        },
+        {
+          "id": "football",
+          "name": "Football",
+          "slug": "football",
+          "showInMenu": true
+        },
+        {
+          "id": "tennis",
+          "name": "Tennis",
+          "slug": "tennis",
+          "showInMenu": true
+        },
+        {
+          "id": "athletics",
+          "name": "Olympics & Athletics",
+          "slug": "olympics-athletics",
+          "showInMenu": true
+        },
+        {
+          "id": "motorsport",
+          "name": "Motorsport & F1",
+          "slug": "motorsport",
+          "showInMenu": true
+        },
+        {
+          "id": "chess-more",
+          "name": "Chess & Indoor",
+          "slug": "chess-indoor",
+          "showInMenu": true
+        }
       ],
       "description": "International cricket, national football championships, chess, athletics, and global tournaments."
     },
@@ -3453,12 +3693,42 @@
       "isActive": true,
       "postCount": 5,
       "subCategories": [
-        { "id": "cinema", "name": "Global Cinema", "slug": "cinema", "showInMenu": true },
-        { "id": "drama", "name": "Streaming & OTT", "slug": "drama", "showInMenu": true },
-        { "id": "music", "name": "Music & Concerts", "slug": "music", "showInMenu": true },
-        { "id": "arts-books", "name": "Literature & Arts", "slug": "arts-books", "showInMenu": true },
-        { "id": "awards", "name": "Film Festivals & Awards", "slug": "festivals-awards", "showInMenu": true },
-        { "id": "culture-stage", "name": "Theater & Stage", "slug": "theater-stage", "showInMenu": true }
+        {
+          "id": "cinema",
+          "name": "Global Cinema",
+          "slug": "cinema",
+          "showInMenu": true
+        },
+        {
+          "id": "drama",
+          "name": "Streaming & OTT",
+          "slug": "drama",
+          "showInMenu": true
+        },
+        {
+          "id": "music",
+          "name": "Music & Concerts",
+          "slug": "music",
+          "showInMenu": true
+        },
+        {
+          "id": "arts-books",
+          "name": "Literature & Arts",
+          "slug": "arts-books",
+          "showInMenu": true
+        },
+        {
+          "id": "awards",
+          "name": "Film Festivals & Awards",
+          "slug": "festivals-awards",
+          "showInMenu": true
+        },
+        {
+          "id": "culture-stage",
+          "name": "Theater & Stage",
+          "slug": "theater-stage",
+          "showInMenu": true
+        }
       ],
       "description": "Cinema, streaming originals, music archives, theater festivals, and cultural retrospectives."
     },
@@ -3471,12 +3741,42 @@
       "isActive": true,
       "postCount": 5,
       "subCategories": [
-        { "id": "campus", "name": "Universities & Campus", "slug": "campus", "showInMenu": true },
-        { "id": "scholarship", "name": "Scholarships & Grants", "slug": "scholarship", "showInMenu": true },
-        { "id": "stem", "name": "STEM & Olympiads", "slug": "stem-olympiads", "showInMenu": true },
-        { "id": "exams", "name": "Admissions & Exams", "slug": "admissions-exams", "showInMenu": true },
-        { "id": "edtech", "name": "EdTech & Skills", "slug": "edtech-skills", "showInMenu": true },
-        { "id": "study-abroad", "name": "Study Abroad", "slug": "study-abroad", "showInMenu": true }
+        {
+          "id": "campus",
+          "name": "Universities & Campus",
+          "slug": "campus",
+          "showInMenu": true
+        },
+        {
+          "id": "scholarship",
+          "name": "Scholarships & Grants",
+          "slug": "scholarship",
+          "showInMenu": true
+        },
+        {
+          "id": "stem",
+          "name": "STEM & Olympiads",
+          "slug": "stem-olympiads",
+          "showInMenu": true
+        },
+        {
+          "id": "exams",
+          "name": "Admissions & Exams",
+          "slug": "admissions-exams",
+          "showInMenu": true
+        },
+        {
+          "id": "edtech",
+          "name": "EdTech & Skills",
+          "slug": "edtech-skills",
+          "showInMenu": true
+        },
+        {
+          "id": "study-abroad",
+          "name": "Study Abroad",
+          "slug": "study-abroad",
+          "showInMenu": true
+        }
       ],
       "description": "Higher education research, STEM olympiads, vocational training, and scholarship initiatives."
     },
@@ -3489,12 +3789,42 @@
       "isActive": true,
       "postCount": 5,
       "subCategories": [
-        { "id": "travel", "name": "Travel & Destinations", "slug": "travel", "showInMenu": true },
-        { "id": "fashion", "name": "Fashion & Design", "slug": "fashion", "showInMenu": true },
-        { "id": "food", "name": "Food & Gastronomy", "slug": "food-cuisine", "showInMenu": true },
-        { "id": "architecture", "name": "Homes & Architecture", "slug": "homes-architecture", "showInMenu": true },
-        { "id": "wellness-life", "name": "Mindful Living", "slug": "mindful-living", "showInMenu": true },
-        { "id": "relationships", "name": "Culture & Society", "slug": "culture-society", "showInMenu": true }
+        {
+          "id": "travel",
+          "name": "Travel & Destinations",
+          "slug": "travel",
+          "showInMenu": true
+        },
+        {
+          "id": "fashion",
+          "name": "Fashion & Design",
+          "slug": "fashion",
+          "showInMenu": true
+        },
+        {
+          "id": "food",
+          "name": "Food & Gastronomy",
+          "slug": "food-cuisine",
+          "showInMenu": true
+        },
+        {
+          "id": "architecture",
+          "name": "Homes & Architecture",
+          "slug": "homes-architecture",
+          "showInMenu": true
+        },
+        {
+          "id": "wellness-life",
+          "name": "Mindful Living",
+          "slug": "mindful-living",
+          "showInMenu": true
+        },
+        {
+          "id": "relationships",
+          "name": "Culture & Society",
+          "slug": "culture-society",
+          "showInMenu": true
+        }
       ],
       "description": "Wellness, urban gardening, heritage fashion, mindful living, and eco-travel."
     },
@@ -3507,11 +3837,36 @@
       "isActive": true,
       "postCount": 5,
       "subCategories": [
-        { "id": "diet", "name": "Nutrition & Diet", "slug": "diet", "showInMenu": true },
-        { "id": "medical_advice", "name": "Medical Research", "slug": "medical-advice", "showInMenu": true },
-        { "id": "public-health", "name": "Public Health & WHO", "slug": "public-health", "showInMenu": true },
-        { "id": "mental-health", "name": "Mental Health", "slug": "mental-health", "showInMenu": true },
-        { "id": "fitness", "name": "Fitness & Longevity", "slug": "fitness-longevity", "showInMenu": true }
+        {
+          "id": "diet",
+          "name": "Nutrition & Diet",
+          "slug": "diet",
+          "showInMenu": true
+        },
+        {
+          "id": "medical_advice",
+          "name": "Medical Research",
+          "slug": "medical-advice",
+          "showInMenu": true
+        },
+        {
+          "id": "public-health",
+          "name": "Public Health & WHO",
+          "slug": "public-health",
+          "showInMenu": true
+        },
+        {
+          "id": "mental-health",
+          "name": "Mental Health",
+          "slug": "mental-health",
+          "showInMenu": true
+        },
+        {
+          "id": "fitness",
+          "name": "Fitness & Longevity",
+          "slug": "fitness-longevity",
+          "showInMenu": true
+        }
       ],
       "description": "Public health campaigns, preventive medicine, telemedicine, nutrition, and clinical advances."
     },
@@ -3524,11 +3879,36 @@
       "isActive": true,
       "postCount": 5,
       "subCategories": [
-        { "id": "cyber_crime", "name": "Cybercrime & Fraud", "slug": "cyber-crime", "showInMenu": true },
-        { "id": "investigation", "name": "Investigations", "slug": "investigation", "showInMenu": true },
-        { "id": "courts", "name": "Courts & Verdicts", "slug": "courts-verdicts", "showInMenu": true },
-        { "id": "regulatory", "name": "Customs & Enforcement", "slug": "customs-enforcement", "showInMenu": true },
-        { "id": "rights-law", "name": "Human Rights & Law", "slug": "human-rights-law", "showInMenu": true }
+        {
+          "id": "cyber_crime",
+          "name": "Cybercrime & Fraud",
+          "slug": "cyber-crime",
+          "showInMenu": true
+        },
+        {
+          "id": "investigation",
+          "name": "Investigations",
+          "slug": "investigation",
+          "showInMenu": true
+        },
+        {
+          "id": "courts",
+          "name": "Courts & Verdicts",
+          "slug": "courts-verdicts",
+          "showInMenu": true
+        },
+        {
+          "id": "regulatory",
+          "name": "Customs & Enforcement",
+          "slug": "customs-enforcement",
+          "showInMenu": true
+        },
+        {
+          "id": "rights-law",
+          "name": "Human Rights & Law",
+          "slug": "human-rights-law",
+          "showInMenu": true
+        }
       ],
       "description": "Cybercrime investigations, customs enforcement, transport compliance, and public safety."
     },
@@ -3541,11 +3921,36 @@
       "isActive": true,
       "postCount": 5,
       "subCategories": [
-        { "id": "editorial", "name": "Editorial", "slug": "editorial", "showInMenu": true },
-        { "id": "column", "name": "Columns & Essays", "slug": "column", "showInMenu": true },
-        { "id": "analysis", "name": "Policy Analysis", "slug": "policy-analysis", "showInMenu": true },
-        { "id": "letters", "name": "Letters & Debates", "slug": "letters-debates", "showInMenu": true },
-        { "id": "guest-views", "name": "Global Voices", "slug": "global-voices", "showInMenu": true }
+        {
+          "id": "editorial",
+          "name": "Editorial",
+          "slug": "editorial",
+          "showInMenu": true
+        },
+        {
+          "id": "column",
+          "name": "Columns & Essays",
+          "slug": "column",
+          "showInMenu": true
+        },
+        {
+          "id": "analysis",
+          "name": "Policy Analysis",
+          "slug": "policy-analysis",
+          "showInMenu": true
+        },
+        {
+          "id": "letters",
+          "name": "Letters & Debates",
+          "slug": "letters-debates",
+          "showInMenu": true
+        },
+        {
+          "id": "guest-views",
+          "name": "Global Voices",
+          "slug": "global-voices",
+          "showInMenu": true
+        }
       ],
       "description": "Editorial commentary, policy essays, urban planning perspectives, and civic discourse."
     },
@@ -3558,11 +3963,36 @@
       "isActive": true,
       "postCount": 5,
       "subCategories": [
-        { "id": "islam", "name": "Faith & Traditions", "slug": "islam", "showInMenu": true },
-        { "id": "harmony", "name": "Harmony & Festivals", "slug": "harmony", "showInMenu": true },
-        { "id": "heritage-sites", "name": "Historic Heritage", "slug": "historic-heritage", "showInMenu": true },
-        { "id": "philanthropy", "name": "Community & Charity", "slug": "community-charity", "showInMenu": true },
-        { "id": "interfaith", "name": "Interfaith Dialogue", "slug": "interfaith-dialogue", "showInMenu": true }
+        {
+          "id": "islam",
+          "name": "Faith & Traditions",
+          "slug": "islam",
+          "showInMenu": true
+        },
+        {
+          "id": "harmony",
+          "name": "Harmony & Festivals",
+          "slug": "harmony",
+          "showInMenu": true
+        },
+        {
+          "id": "heritage-sites",
+          "name": "Historic Heritage",
+          "slug": "historic-heritage",
+          "showInMenu": true
+        },
+        {
+          "id": "philanthropy",
+          "name": "Community & Charity",
+          "slug": "community-charity",
+          "showInMenu": true
+        },
+        {
+          "id": "interfaith",
+          "name": "Interfaith Dialogue",
+          "slug": "interfaith-dialogue",
+          "showInMenu": true
+        }
       ],
       "description": "Interfaith harmony, historic architecture, community philanthropy, and cultural traditions."
     },
@@ -3575,11 +4005,36 @@
       "isActive": true,
       "postCount": 5,
       "subCategories": [
-        { "id": "gov_job", "name": "Public Service", "slug": "gov-job", "showInMenu": true },
-        { "id": "private_job", "name": "Corporate & Private", "slug": "private-job", "showInMenu": true },
-        { "id": "remote-work", "name": "Remote & Freelancing", "slug": "remote-freelancing", "showInMenu": true },
-        { "id": "fellowships", "name": "Global Fellowships", "slug": "global-fellowships", "showInMenu": true },
-        { "id": "workplace", "name": "Workplace & Skills", "slug": "workplace-skills", "showInMenu": true }
+        {
+          "id": "gov_job",
+          "name": "Public Service",
+          "slug": "gov-job",
+          "showInMenu": true
+        },
+        {
+          "id": "private_job",
+          "name": "Corporate & Private",
+          "slug": "private-job",
+          "showInMenu": true
+        },
+        {
+          "id": "remote-work",
+          "name": "Remote & Freelancing",
+          "slug": "remote-freelancing",
+          "showInMenu": true
+        },
+        {
+          "id": "fellowships",
+          "name": "Global Fellowships",
+          "slug": "global-fellowships",
+          "showInMenu": true
+        },
+        {
+          "id": "workplace",
+          "name": "Workplace & Skills",
+          "slug": "workplace-skills",
+          "showInMenu": true
+        }
       ],
       "description": "Public service recruitment, banking exams, global tech freelancing, and career fairs."
     },
@@ -3592,11 +4047,36 @@
       "isActive": true,
       "postCount": 6,
       "subCategories": [
-        { "id": "spotlight", "name": "Spotlight", "slug": "spotlight", "showInMenu": true },
-        { "id": "longform", "name": "Longform Features", "slug": "longform-features", "showInMenu": true },
-        { "id": "data-journalism", "name": "Data Journalism", "slug": "data-journalism", "showInMenu": true },
-        { "id": "climate-dispatch", "name": "Climate Dispatches", "slug": "climate-dispatches", "showInMenu": true },
-        { "id": "ground-zero", "name": "On The Ground", "slug": "on-the-ground", "showInMenu": true }
+        {
+          "id": "spotlight",
+          "name": "Spotlight",
+          "slug": "spotlight",
+          "showInMenu": true
+        },
+        {
+          "id": "longform",
+          "name": "Longform Features",
+          "slug": "longform-features",
+          "showInMenu": true
+        },
+        {
+          "id": "data-journalism",
+          "name": "Data Journalism",
+          "slug": "data-journalism",
+          "showInMenu": true
+        },
+        {
+          "id": "climate-dispatch",
+          "name": "Climate Dispatches",
+          "slug": "climate-dispatches",
+          "showInMenu": true
+        },
+        {
+          "id": "ground-zero",
+          "name": "On The Ground",
+          "slug": "on-the-ground",
+          "showInMenu": true
+        }
       ],
       "description": "Long-form investigations, climate resilience dispatches, and human-interest features."
     }
@@ -3611,7 +4091,8 @@
       "isActive": true,
       "isPinned": true,
       "startTime": "2026-10-07T13:33:13.113Z",
-      "createdAt": "2026-10-07T13:33:13.113Z"
+      "createdAt": "2026-10-07T13:33:13.113Z",
+      "expiresAt": "2026-10-08T01:33:13.113Z"
     },
     {
       "id": "bn-2",
@@ -3622,7 +4103,8 @@
       "isActive": true,
       "isPinned": true,
       "startTime": "2026-10-07T13:33:13.113Z",
-      "createdAt": "2026-10-07T13:33:13.113Z"
+      "createdAt": "2026-10-07T13:33:13.113Z",
+      "expiresAt": "2026-10-08T01:33:13.113Z"
     },
     {
       "id": "bn-3",
@@ -3633,7 +4115,8 @@
       "isActive": true,
       "isPinned": false,
       "startTime": "2026-10-07T13:33:13.113Z",
-      "createdAt": "2026-10-07T13:33:13.113Z"
+      "createdAt": "2026-10-07T13:33:13.113Z",
+      "expiresAt": "2026-10-08T01:33:13.113Z"
     }
   ],
   "adSlots": [
@@ -3645,7 +4128,7 @@
       "adType": "banner",
       "priority": 1,
       "adText": "ALAMIVO Premier Masthead Partner Space",
-      "imageUrl": "/assets/images/hero_dhaka_metro_1795069583224.jpg",
+      "imageUrl": "/assets/aistudio/Alamivo_Global_News_Horizon_ad7a4263.png",
       "targetUrl": "https://example.com/mega-shopping-deal"
     },
     {
@@ -3656,7 +4139,7 @@
       "adType": "banner",
       "priority": 2,
       "adText": "Global Brand Spotlight — Reach Readers Worldwide on ALAMIVO",
-      "imageUrl": "/assets/images/hero_dhaka_metro_1795069583224.jpg",
+      "imageUrl": "/assets/aistudio/Alamivo_Global_News_Horizon_ad7a4263.png",
       "targetUrl": "https://example.com/digital-banking-cashback"
     },
     {
@@ -3667,7 +4150,7 @@
       "adType": "banner",
       "priority": 3,
       "adText": "Bangladesh & National Coverage Sponsor",
-      "imageUrl": "/assets/images/hero_dhaka_metro_1795069583224.jpg",
+      "imageUrl": "/assets/aistudio/Alamivo_Global_News_Horizon_ad7a4263.png",
       "targetUrl": "https://example.com/jobs-career-portal"
     },
     {
@@ -3843,7 +4326,7 @@
       "adType": "banner",
       "priority": 19,
       "adText": "Faith, Heritage & Community Partner",
-      "imageUrl": "/assets/images/hero_dhaka_metro_1795069583224.jpg",
+      "imageUrl": "/assets/aistudio/Alamivo_Global_News_Horizon_ad7a4263.png",
       "targetUrl": "#contact"
     },
     {
@@ -3947,13 +4430,13 @@
     },
     {
       "id": "AD-21",
-      "name": "Sidebar Sticky Executive Placement",
+      "name": "Sidebar Sticky Executive Placement 01",
       "position": "article_sidebar_bottom",
       "isEnabled": true,
       "adType": "banner",
       "priority": 29,
-      "adText": "Sidebar Sticky Executive Placement",
-      "imageUrl": "/assets/images/sports_cricket_1795069582822.jpg",
+      "adText": "Sidebar Sticky Executive Placement — Global Markets",
+      "imageUrl": "/assets/ads/sticky_partner_1.svg",
       "targetUrl": "https://example.com/wireless-audio"
     },
     {
@@ -3964,7 +4447,7 @@
       "adType": "banner",
       "priority": 30,
       "adText": "Visual Media Broadcast Partner",
-      "imageUrl": "/assets/images/hero_dhaka_metro_1795069583224.jpg",
+      "imageUrl": "/assets/aistudio/Alamivo_Global_News_Horizon_ad7a4263.png",
       "targetUrl": "https://example.com/camera-gear"
     },
     {
@@ -4053,7 +4536,7 @@
       "adType": "banner",
       "priority": 35,
       "adText": "Global Digital Markets & Innovation Showcase — Sponsored",
-      "imageUrl": "/assets/images/hero_dhaka_metro_1795069583224.jpg",
+      "imageUrl": "/assets/aistudio/Alamivo_Global_News_Horizon_ad7a4263.png",
       "targetUrl": "https://example.com/latest-row-partner"
     },
     {
@@ -4110,6 +4593,28 @@
       "adText": "Advertise Across Every ALAMIVO Edition Worldwide",
       "imageUrl": "/assets/images/international_summit_1795069582862.jpg",
       "targetUrl": "https://example.com/footer-partner"
+    },
+    {
+      "id": "AD-31",
+      "name": "More Section Sticky Sidebar Ad 02 (300x250)",
+      "position": "article_more_sidebar_2",
+      "isEnabled": true,
+      "adType": "banner",
+      "priority": 41,
+      "adText": "Enterprise Cloud & AI Solutions — ALAMIVO Partner",
+      "imageUrl": "/assets/ads/sticky_partner_2.svg",
+      "targetUrl": "https://example.com/cloud-partner"
+    },
+    {
+      "id": "AD-32",
+      "name": "More Section Sticky Sidebar Ad 03 (300x250)",
+      "position": "article_more_sidebar_3",
+      "isEnabled": true,
+      "adType": "banner",
+      "priority": 42,
+      "adText": "ALAMIVO Brand Spotlight — Premium Partner Showcase",
+      "imageUrl": "/assets/ads/sticky_partner_3.svg",
+      "targetUrl": "https://example.com/brand-spotlight"
     }
   ],
   "settings": {
@@ -4152,7 +4657,8 @@
     "adsenseEnabled": true,
     "adsensePublisherId": "ca-pub-9876543210987654",
     "version": "v1.0.0",
-    "lastUpdated": "2026-10-11T15:23:34.023Z"
+    "lastUpdated": "2026-10-11T15:23:34.023Z",
+    "autoSeoSubmit": false
   },
   "comments": [
     {
@@ -4180,7 +4686,7 @@
     {
       "id": "med-1",
       "title": "ALAMIVO Editorial Photograph 1",
-      "url": "/assets/images/hero_dhaka_metro_1795069583224.jpg",
+      "url": "/assets/aistudio/Alamivo_Global_News_Horizon_ad7a4263.png",
       "alt": "ALAMIVO newsroom visual asset 1"
     },
     {

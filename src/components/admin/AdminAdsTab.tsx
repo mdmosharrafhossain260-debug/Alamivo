@@ -69,10 +69,10 @@ export function AdminAdsTab() {
   };
 
   return (
-    <div className="space-y-4 text-xs">
+    <div className="space-y-2.5 text-xs">
       {/* Master Global All-Ads On / Off Control */}
       <div
-        className={`rounded-xs border p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${
+        className={`rounded-xs border p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 ${
           allAdsMasterEnabled
             ? 'bg-emerald-50/70 dark:bg-emerald-950/25 border-emerald-200 dark:border-emerald-900/70'
             : 'bg-red-50/80 dark:bg-red-950/25 border-red-200 dark:border-red-900/70'
@@ -153,7 +153,7 @@ export function AdminAdsTab() {
             await saveAdSlot(editingAd);
             setEditingAd(null);
           }}
-          className="bg-white dark:bg-stone-900 border-2 border-rose-800 rounded-xs p-5 space-y-3"
+          className="bg-white dark:bg-stone-900 border-2 border-rose-800 rounded-xs p-3 space-y-2"
         >
           <div className="flex items-center justify-between">
             <h3 className="font-serif font-bold text-sm">
@@ -294,8 +294,8 @@ export function AdminAdsTab() {
       )}
 
       {/* Individual Ad Slots List */}
-      <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 dark:border-stone-800 pb-3">
+      <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-3 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 dark:border-stone-800 pb-2">
           <div className="flex flex-wrap items-center gap-2 flex-1">
             <div className="relative flex-1 min-w-[200px] max-w-sm">
               <Search className="w-4 h-4 text-stone-400 absolute left-3 top-2" />
@@ -324,7 +324,7 @@ export function AdminAdsTab() {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2">
           {filteredAds.map((slot) => {
             const isVideo = slot.id === 'AD-VIDEO-INTRO' || slot.adType === 'video';
             const isNotif = slot.id.startsWith('AD-NOTIF') || slot.adType === 'notification';
@@ -332,7 +332,7 @@ export function AdminAdsTab() {
             return (
               <div
                 key={slot.id}
-                className={`p-3 rounded border flex items-center justify-between gap-3 ${
+                className={`p-2 rounded border flex items-center justify-between gap-2 ${
                   isVideo || isNotif
                     ? 'border-amber-300 dark:border-amber-800/70 bg-amber-50/40 dark:bg-amber-950/15'
                     : 'border-stone-200 dark:border-stone-800'

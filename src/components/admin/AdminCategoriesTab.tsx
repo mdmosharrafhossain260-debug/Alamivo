@@ -44,10 +44,10 @@ export function AdminCategoriesTab() {
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 text-xs">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 text-xs">
       <form
         onSubmit={handleSaveCategoryForm}
-        className="lg:col-span-4 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-5 space-y-3 h-fit"
+        className="lg:col-span-4 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-3 space-y-2 h-fit"
       >
         <div className="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 pb-2">
           <h2 className="font-serif font-bold text-sm">
@@ -136,13 +136,13 @@ export function AdminCategoriesTab() {
         </button>
       </form>
 
-      <div className="lg:col-span-8 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-5 space-y-3">
-        <h3 className="font-serif font-bold text-sm border-b border-stone-200 dark:border-stone-800 pb-2">
+      <div className="lg:col-span-8 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-3 space-y-2">
+        <h3 className="font-serif font-bold text-sm border-b border-stone-200 dark:border-stone-800 pb-1.5">
           All Portal Categories ({categories.length})
         </h3>
         <div className="divide-y divide-stone-200 dark:divide-stone-800">
           {categories.map((cat) => (
-            <div key={cat.id} className="py-2.5 flex items-center justify-between gap-3">
+            <div key={cat.id} className="py-1.5 flex items-center justify-between gap-2">
               <div className="flex items-center gap-3 min-w-0">
                 <span className="w-6 text-center font-mono text-stone-400">#{cat.order}</span>
                 <span

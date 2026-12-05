@@ -7,8 +7,25 @@ import {
   formatRelativeTime,
   isBreakingItemLive,
 } from '../utils/dateAndFormat';
+import { areHeadlinesSimilar, normalizeImageKey } from '../utils/dedupe';
 import { AdBanner } from './AdBanner';
 import { NewsImage } from './NewsImage';
+
+function dedupeFeedList(list: Article[]): Article[] {
+  const seenIds = new Set<string>();
+  const seenImgs = new Set<string>();
+  const kept: Article[] = [];
+  for (const item of list) {
+    if (seenIds.has(item.id)) continue;
+    const imgKey = normalizeImageKey(item.featuredImage);
+    if (imgKey && seenImgs.has(imgKey)) continue;
+    if (kept.some((k) => areHeadlinesSimilar(item.title, k.title))) continue;
+    seenIds.add(item.id);
+    if (imgKey) seenImgs.add(imgKey);
+    kept.push(item);
+  }
+  return kept;
+}
 
 function ArticleGridCard({
   article,
@@ -142,7 +159,7 @@ export function CategoryPage({
           return subTokens.some((tok) => hay.includes(tok));
         });
 
-  const displayList = filtered.length > 0 ? filtered : articles;
+  const displayList = dedupeFeedList(filtered.length > 0 ? filtered : articles);
   const lead = displayList[0];
   const rest = displayList.slice(1);
   const catChunks: Article[][] = [];
@@ -266,8 +283,10 @@ export function LatestPage({
   const [page, setPage] = useState(1);
   const perPage = 100;
 
-  const sorted = [...articles].sort(
-    (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime(),
+  const sorted = dedupeFeedList(
+    [...articles].sort(
+      (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime(),
+    ),
   );
   const lead = sorted[0];
   const headlines = sorted.slice(1, 5);

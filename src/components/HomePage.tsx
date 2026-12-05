@@ -1,5 +1,6 @@
 import { ReactNode, useMemo } from 'react';
 import { AdSlot, Article, Category, HomepageSection, PageRoute } from '../types/news';
+import { normalizeImageKey } from '../utils/dedupe';
 import { AdBanner } from './AdBanner';
 import {
   CategoryGridSection,
@@ -21,26 +22,36 @@ interface HomePageProps {
   onNavigate: (route: PageRoute, param?: string) => void;
 }
 
-function getSectionArticles(articles: Article[], categoryId?: string, count = 4): Article[] {
-  const published = articles.filter((a) => a.status === 'published' || !a.status);
-  const matching = (
-    categoryId
+function getUnusedSectionArticles(
+  published: Article[],
+  categoryId: string | undefined,
+  count: number,
+  usedIds: Set<string>,
+  usedImageKeys: Set<string>,
+  videoFirst = false,
+): Article[] {
+  const pool = videoFirst
+    ? [...published.filter((a) => Boolean(a.videoUrl)), ...published.filter((a) => !a.videoUrl)]
+    : categoryId
       ? published.filter(
           (a) =>
             a.categoryId === categoryId ||
             a.categoryId === categoryId.toLowerCase() ||
             a.categoryName === categoryId,
         )
-      : published
-  ).sort(
-    (a, b) =>
-      new Date(b.publishedAt || b.updatedAt || 0).getTime() -
-      new Date(a.publishedAt || a.updatedAt || 0).getTime(),
-  );
+      : published;
 
-  if (matching.length >= count) return matching.slice(0, count);
-  const fallback = published.filter((a) => !matching.some((m) => m.id === a.id));
-  return [...matching, ...fallback].slice(0, count);
+  const picked: Article[] = [];
+  for (const art of pool) {
+    if (usedIds.has(art.id)) continue;
+    const imgKey = normalizeImageKey(art.featuredImage);
+    if (imgKey && usedImageKeys.has(imgKey)) continue;
+    picked.push(art);
+    usedIds.add(art.id);
+    if (imgKey) usedImageKeys.add(imgKey);
+    if (picked.length >= count) break;
+  }
+  return picked;
 }
 
 export function HomePage({ articles, categories, adSlots, sections, onNavigate }: HomePageProps) {
@@ -74,27 +85,45 @@ export function HomePage({ articles, categories, adSlots, sections, onNavigate }
     return enabled.sort((a, b) => a.order - b.order);
   }, [sections, categories]);
 
+  const { allocatedSections, remainingForBroadsheet } = useMemo(() => {
+    const published = [...articles]
+      .filter((a) => a.status === 'published' || !a.status)
+      .sort(
+        (a, b) =>
+          new Date(b.publishedAt || b.updatedAt || 0).getTime() -
+          new Date(a.publishedAt || a.updatedAt || 0).getTime(),
+      );
+
+    const usedIds = new Set<string>();
+    const usedImageKeys = new Set<string>();
+    const allocated = mergedSections.map((section) => {
+      const isVideoSection = section.type === 'video';
+      const secArticles = getUnusedSectionArticles(
+        published,
+        section.categoryId,
+        section.postCount || (isVideoSection ? 3 : 4),
+        usedIds,
+        usedImageKeys,
+        isVideoSection,
+      );
+      return { section, secArticles };
+    });
+
+    const remaining = published.filter((art) => {
+      if (usedIds.has(art.id)) return false;
+      const imgKey = normalizeImageKey(art.featuredImage);
+      return !imgKey || !usedImageKeys.has(imgKey);
+    });
+
+    return { allocatedSections: allocated, remainingForBroadsheet: remaining };
+  }, [articles, mergedSections]);
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-1 pb-4 sm:pt-1.5 sm:pb-6 space-y-5">
       <AdBanner slotId="AD-02" adSlots={adSlots} />
 
       <div className="space-y-5">
-        {mergedSections.map((section, idx) => {
-          const isVideoSection = section.type === 'video';
-          const videoFirstPool = isVideoSection
-            ? [
-                ...articles.filter((a) => Boolean(a.videoUrl)),
-                ...articles.filter((a) => !a.videoUrl),
-              ]
-            : articles;
-
-          const secArticles = isVideoSection
-            ? videoFirstPool.filter((a) => a.status === 'published' || !a.status).slice(0, section.postCount || 3)
-            : getSectionArticles(
-                articles,
-                section.categoryId,
-                section.postCount || 4,
-              );
+        {allocatedSections.map(({ section, secArticles }, idx) => {
           if (secArticles.length === 0) return null;
 
           const cat = categories.find(
@@ -136,9 +165,15 @@ export function HomePage({ articles, categories, adSlots, sections, onNavigate }
         })}
       </div>
 
-      <div className="cv-auto">
-        <MoreNewsBroadsheet articles={articles} adSlots={adSlots} onNavigate={onNavigate} />
-      </div>
+      {remainingForBroadsheet.length > 0 && (
+        <div className="cv-auto">
+          <MoreNewsBroadsheet
+            articles={remainingForBroadsheet}
+            adSlots={adSlots}
+            onNavigate={onNavigate}
+          />
+        </div>
+      )}
       <AdBanner slotId="AD-08" adSlots={adSlots} className="-mt-2!" />
     </div>
   );

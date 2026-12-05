@@ -8,22 +8,22 @@ export function AdminCommentsTab() {
   const [commentFilter, setCommentFilter] = useState<'all' | 'approved' | 'pending'>('all');
 
   return (
-    <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-5 space-y-4 text-xs">
-      <div className="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 pb-3">
-        <h2 className="font-serif font-bold text-base">
+    <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-3 space-y-2.5 text-xs">
+      <div className="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 pb-2">
+        <h2 className="font-serif font-bold text-sm">
           Reader Comments Moderation ({comments.length})
         </h2>
         <select
           value={commentFilter}
           onChange={(e) => setCommentFilter(e.target.value as typeof commentFilter)}
-          className="px-2.5 py-1.5 bg-stone-50 dark:bg-stone-800 border border-stone-300 dark:border-stone-700 rounded"
+          className="px-2 py-1 bg-stone-50 dark:bg-stone-800 border border-stone-300 dark:border-stone-700 rounded"
         >
           <option value="all">All Comments</option>
           <option value="approved">Approved</option>
           <option value="pending">On Hold / Pending</option>
         </select>
       </div>
-      <div className="space-y-2.5">
+      <div className="space-y-1.5">
         {comments
           .filter((c) => commentFilter === 'all' || (c.status || 'approved') === commentFilter)
           .map((c) => {
@@ -31,7 +31,7 @@ export function AdminCommentsTab() {
             return (
               <div
                 key={c.id}
-                className="p-3.5 rounded border border-stone-200 dark:border-stone-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                className="p-2.5 rounded border border-stone-200 dark:border-stone-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
               >
                 <div className="space-y-1 min-w-0 flex-1">
                   <div className="flex items-center gap-2">

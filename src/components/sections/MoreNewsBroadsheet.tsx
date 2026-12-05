@@ -1,5 +1,6 @@
 import { AdSlot, Article, PageRoute } from '../../types/news';
 import { formatNum, formatRelativeTime } from '../../utils/dateAndFormat';
+import { normalizeImageKey } from '../../utils/dedupe';
 import { AdBanner } from '../AdBanner';
 import { NewsImage } from '../NewsImage';
 import { SectionHeader } from './SectionHeader';
@@ -13,11 +14,42 @@ export function MoreNewsBroadsheet({
   adSlots: AdSlot[];
   onNavigate: (route: PageRoute, param?: string) => void;
 }) {
-  const mostRead = [...articles].sort((a, b) => (b.viewCount || 0) - (a.viewCount || 0)).slice(0, 5);
-  const trending = articles.filter((a) => a.isTrending).slice(0, 4);
-  const topStories = trending.length >= 4 ? trending : articles.slice(7, 11);
-  const featured = articles.filter((a) => a.isFeatured || a.isPinned).slice(0, 4);
-  const editorsPicks = featured.length >= 4 ? featured : articles.slice(3, 7);
+  const usedIds = new Set<string>();
+  const usedImgs = new Set<string>();
+
+  const takeUnique = (candidates: Article[], max: number, checkImage = true): Article[] => {
+    const out: Article[] = [];
+    for (const item of candidates) {
+      if (usedIds.has(item.id)) continue;
+      const imgKey = normalizeImageKey(item.featuredImage);
+      if (checkImage && imgKey && usedImgs.has(imgKey)) continue;
+      out.push(item);
+      usedIds.add(item.id);
+      if (checkImage && imgKey) usedImgs.add(imgKey);
+      if (out.length >= max) break;
+    }
+    return out;
+  };
+
+  const mostRead = takeUnique(
+    [...articles].sort((a, b) => (b.viewCount || 0) - (a.viewCount || 0)),
+    5,
+    false,
+  );
+  const topStories = takeUnique(
+    [...articles.filter((a) => a.isTrending), ...articles],
+    4,
+    true,
+  );
+  const editorsPicks = takeUnique(
+    [...articles.filter((a) => a.isFeatured || a.isPinned), ...articles],
+    4,
+    true,
+  );
+
+  if (mostRead.length === 0 && topStories.length === 0 && editorsPicks.length === 0) {
+    return null;
+  }
 
   return (
     <section className="space-y-4 pt-1.5 border-t-2 border-stone-300 dark:border-stone-700">

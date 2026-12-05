@@ -62,8 +62,8 @@ export function AdminArticlesTab({
   };
 
   return (
-    <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-5 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 dark:border-stone-800 pb-4">
+    <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-3 space-y-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 dark:border-stone-800 pb-2.5">
         <div className="flex flex-wrap items-center gap-2 flex-1">
           <div className="relative flex-1 min-w-[200px] max-w-sm">
             <Search className="w-4 h-4 text-stone-400 absolute left-3 top-2.5" />
@@ -110,13 +110,13 @@ export function AdminArticlesTab({
         {filteredArticles.map((art) => (
           <div
             key={art.id}
-            className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            className="py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
           >
-            <div className="flex items-start gap-3 min-w-0 flex-1">
+            <div className="flex items-start gap-2.5 min-w-0 flex-1">
               <img
                 src={art.featuredImage}
                 alt={art.title}
-                className="w-20 h-14 object-cover rounded-xs border border-stone-200 dark:border-stone-800 shrink-0"
+                className="w-16 h-11 object-cover rounded-xs border border-stone-200 dark:border-stone-800 shrink-0"
               />
               <div className="min-w-0 flex-1 space-y-1">
                 <div className="flex flex-wrap items-center gap-1.5 text-[10px]">

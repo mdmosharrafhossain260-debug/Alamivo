@@ -74,19 +74,33 @@ export const ALERT_TTL_MS = 12 * 60 * 60 * 1000;
 
 export function isBreakingItemLive(item: BreakingItem, nowMs = Date.now()): boolean {
   if (!item.isActive) return false;
-  if (item.expiresAt) {
-    const expMs = Date.parse(item.expiresAt);
-    if (Number.isFinite(expMs)) {
-      return nowMs < expMs;
-    }
-  }
+
+  const rawStart = item.createdAt || item.startTime;
+  const startMs = rawStart ? Date.parse(rawStart) : NaN;
+  const parsedExp = item.expiresAt ? Date.parse(item.expiresAt) : NaN;
+  const expMs = Number.isFinite(parsedExp)
+    ? parsedExp
+    : Number.isFinite(startMs)
+      ? startMs + ALERT_TTL_MS
+      : NaN;
+
+  if (!Number.isFinite(expMs)) return false;
+  if (nowMs >= expMs) return false;
+  if (Number.isFinite(startMs) && nowMs - startMs >= ALERT_TTL_MS) return false;
   return true;
 }
 
 export function formatAlertRemaining(item: BreakingItem, nowMs = Date.now()): string {
-  if (!item.expiresAt) return 'Pinned Alert';
-  const expMs = Date.parse(item.expiresAt);
-  if (!Number.isFinite(expMs)) return '12h window';
+  const rawStart = item.createdAt || item.startTime;
+  const startMs = rawStart ? Date.parse(rawStart) : NaN;
+  const parsedExp = item.expiresAt ? Date.parse(item.expiresAt) : NaN;
+  const expMs = Number.isFinite(parsedExp)
+    ? parsedExp
+    : Number.isFinite(startMs)
+      ? startMs + ALERT_TTL_MS
+      : NaN;
+
+  if (!Number.isFinite(expMs)) return 'Expired (12h+ elapsed)';
   const diff = expMs - nowMs;
   if (diff <= 0) return 'Expired (12h elapsed)';
   const totalMins = Math.ceil(diff / 60000);

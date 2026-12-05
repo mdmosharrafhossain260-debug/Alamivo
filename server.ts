@@ -633,12 +633,41 @@ interface UsaSeoPluginsStore {
   updatedAt?: string;
 }
 
+const SERVER_STOP_WORDS = new Set([
+  'the', 'a', 'an', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for', 'of', 'with',
+  'by', 'from', 'as', 'is', 'are', 'was', 'were', 'be', 'been', 'being', 'have', 'has',
+  'had', 'over', 'after', 'before', 'into', 'amid', 'amidst', 'new', 'says', 'say',
+  'report', 'reports', 'news', 'update', 'updates', 'breaking', 'latest', 'how', 'why',
+]);
+
 function normalizeHeadlineServer(title: string): string {
   return String(title || '')
     .toLowerCase()
+    .replace(/^(breaking|live|watch|update|exclusive|analysis|opinion|video|report)\s*[:\-–|]\s*/i, '')
     .replace(/[^a-z0-9\s]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+function bigramDiceServer(a: string, b: string): number {
+  const s1 = a.replace(/\s+/g, '');
+  const s2 = b.replace(/\s+/g, '');
+  if (s1.length < 4 || s2.length < 4) return 0;
+  const counts = new Map<string, number>();
+  for (let i = 0; i < s1.length - 1; i += 1) {
+    const bg = s1.slice(i, i + 2);
+    counts.set(bg, (counts.get(bg) || 0) + 1);
+  }
+  let matches = 0;
+  for (let i = 0; i < s2.length - 1; i += 1) {
+    const bg = s2.slice(i, i + 2);
+    const c = counts.get(bg) || 0;
+    if (c > 0) {
+      counts.set(bg, c - 1);
+      matches += 1;
+    }
+  }
+  return (2 * matches) / (s1.length - 1 + (s2.length - 1));
 }
 
 function normalizeImageKeyServer(url?: string): string {
@@ -671,15 +700,21 @@ function areHeadlinesSimilarServer(titleA: string, titleB: string): boolean {
   const b = normalizeHeadlineServer(titleB);
   if (!a || !b) return false;
   if (a === b) return true;
-  if (a.length >= 24 && (a.includes(b) || b.includes(a))) return true;
-  const tokA = Array.from(new Set(a.split(' ').filter((w) => w.length >= 3)));
-  const tokB = Array.from(new Set(b.split(' ').filter((w) => w.length >= 3)));
+  if (a.length >= 20 && b.length >= 20 && (a.includes(b) || b.includes(a))) return true;
+  if (bigramDiceServer(a, b) >= 0.64) return true;
+
+  const wordsA = a.split(' ').filter((w) => w.length >= 3 && !SERVER_STOP_WORDS.has(w));
+  const wordsB = b.split(' ').filter((w) => w.length >= 3 && !SERVER_STOP_WORDS.has(w));
+  const tokA = Array.from(new Set(wordsA.length >= 2 ? wordsA : a.split(' ').filter((w) => w.length >= 3)));
+  const tokB = Array.from(new Set(wordsB.length >= 2 ? wordsB : b.split(' ').filter((w) => w.length >= 3)));
   if (tokA.length < 3 || tokB.length < 3) return false;
   const setB = new Set(tokB);
   let overlap = 0;
   for (const t of tokA) if (setB.has(t)) overlap += 1;
   const coeff = overlap / Math.min(tokA.length, tokB.length);
-  return coeff >= 0.78 && overlap >= 3;
+  const jaccard = overlap / (tokA.length + tokB.length - overlap);
+  const maxSize = Math.max(tokA.length, tokB.length);
+  return (coeff >= 0.58 && overlap >= 3) || (jaccard >= 0.45 && maxSize >= 4 && overlap >= 3) || overlap >= 4;
 }
 
 function readDedupeStore(): ServerDedupeStore {
@@ -741,6 +776,21 @@ function escapeXml(str: string): string {
     .replace(/'/g, '&apos;');
 }
 
+const DEFAULT_SITE_IMAGE = '/assets/aistudio/Alamivo_Global_News_Horizon_ad7a4263.png';
+
+function sanitizeSiteImageUrl(raw?: string): string {
+  const clean = String(raw || '').trim();
+  if (!clean) return DEFAULT_SITE_IMAGE;
+  const lower = clean.toLowerCase();
+  if (
+    lower.includes('hero_dhaka_metro_1795069583224') ||
+    lower.includes('bangladesh_news_banner_with_river_sunrise')
+  ) {
+    return DEFAULT_SITE_IMAGE;
+  }
+  return clean;
+}
+
 function getAllLiveFeedArticles(): Array<{
   id: string;
   title: string;
@@ -777,7 +827,7 @@ function getAllLiveFeedArticles(): Array<{
           slug: String(a.slug || id),
           excerpt: String(a.excerpt || a.title || ''),
           categoryName: String(a.categoryName || 'International'),
-          featuredImage: String(a.featuredImage || '/assets/images/hero_dhaka_metro_1795069583224.jpg'),
+          featuredImage: sanitizeSiteImageUrl(String(a.featuredImage || '')),
           videoUrl: a.videoUrl ? String(a.videoUrl) : undefined,
           publishedAt: String(a.publishedAt || new Date().toISOString()),
         });
@@ -802,7 +852,7 @@ function getAllLiveFeedArticles(): Array<{
       slug: String(art.slug || id),
       excerpt: String(art.excerpt || art.title || ''),
       categoryName: String(art.categoryName || 'International'),
-      featuredImage: String(art.featuredImage || '/assets/images/hero_dhaka_metro_1795069583224.jpg'),
+      featuredImage: sanitizeSiteImageUrl(String(art.featuredImage || '')),
       videoUrl: art.videoUrl ? String(art.videoUrl) : undefined,
       publishedAt: String(art.publishedAt || art.updatedAt || new Date().toISOString()),
     });
@@ -817,7 +867,7 @@ function getAllLiveFeedArticles(): Array<{
       slug: a.slug,
       excerpt: a.excerpt || a.title,
       categoryName: a.categoryName || 'International',
-      featuredImage: a.imageUrl,
+      featuredImage: sanitizeSiteImageUrl(a.imageUrl),
       videoUrl: a.videoUrl,
       publishedAt: a.publishedAt,
     });
@@ -847,7 +897,11 @@ function wrapHeadlineLines(text: string, maxChars = 34, maxLines = 3): string[] 
   return lines.length > 0 ? lines : ['ALAMIVO Global Dispatch'];
 }
 
-function generateUniqueEditorialCoverSvg(headline: string, categoryName: string): { url: string; hash: string } {
+function buildEditorialCoverSvgMarkup(
+  headline: string,
+  categoryName: string,
+  uniqueKey: string,
+): { svg: string; seedHex: string } {
   const palettes: Record<string, [string, string, string]> = {
     international: ['#0b132b', '#1c2541', '#38bdf8'],
     politics: ['#1a1118', '#581c2c', '#fbbf24'],
@@ -858,6 +912,7 @@ function generateUniqueEditorialCoverSvg(headline: string, categoryName: string)
     health: ['#042f2e', '#0f766e', '#5eead4'],
     entertainment: ['#2e0647', '#831843', '#f472b6'],
     national: ['#1c1917', '#7c2d12', '#f59e0b'],
+    bangladesh: ['#042f2e', '#065f46', '#34d399'],
     crime: ['#111827', '#374151', '#f87171'],
   };
   const palKey = (categoryName || '').toLowerCase();
@@ -865,7 +920,7 @@ function generateUniqueEditorialCoverSvg(headline: string, categoryName: string)
   const safeCategory = escapeXml((categoryName || 'GLOBAL DESK').toUpperCase().slice(0, 32));
   const seedHex = crypto
     .createHash('sha256')
-    .update(`${headline}-${categoryName}-${Date.now()}-${Math.random()}`)
+    .update(`${uniqueKey}-${headline}-${categoryName}`)
     .digest('hex');
 
   const n1 = parseInt(seedHex.slice(0, 2), 16);
@@ -922,6 +977,15 @@ function generateUniqueEditorialCoverSvg(headline: string, categoryName: string)
   <text x="92" y="576" fill="#ffffff" fill-opacity="0.82" font-family="system-ui, sans-serif" font-size="18" font-weight="700" letter-spacing="3.5">ALAMIVO ORIGINAL VISUAL · ${dateStamp}</text>
 </svg>`;
 
+  return { svg, seedHex };
+}
+
+function generateUniqueEditorialCoverSvg(headline: string, categoryName: string): { url: string; hash: string } {
+  const { svg, seedHex } = buildEditorialCoverSvgMarkup(
+    headline,
+    categoryName,
+    `${Date.now()}-${Math.random()}`,
+  );
   const buf = Buffer.from(svg, 'utf8');
   const hash = crypto.createHash('sha256').update(buf).digest('hex');
   const fileName = `editorial-${Date.now()}-${seedHex.slice(0, 8)}.svg`;
@@ -937,11 +1001,15 @@ function ensureUniqueCoverImageServer(
   categoryName: string,
 ): { url: string; hash: string; imageSource: 'ai' | 'unique-fallback' } {
   const store = readDedupeStore();
+  const liveImages = getAllLiveFeedArticles().map((a) => normalizeImageKeyServer(a.featuredImage));
   const usedSet = new Set<string>([
     ...store.usedImageUrls.map(normalizeImageKeyServer),
     ...store.articles.map((a) => normalizeImageKeyServer(a.imageUrl)),
+    ...liveImages,
     ...usedUrlsFromClient.map(normalizeImageKeyServer),
+    DEFAULT_SITE_IMAGE.toLowerCase(),
     '/assets/images/hero_dhaka_metro_1795069583224.jpg',
+    '/assets/aistudio/bangladesh_news_banner_with_river_sunrise_aa821fe4.png',
   ]);
 
   if (candidateUrl) {
@@ -1553,14 +1621,20 @@ async function startServer() {
 
       let merged = settled.flat().sort((a, b) => a.minutesAgo - b.minutesAgo);
 
-      // Deduplicate by title similarity / link
-      const seen = new Set<string>();
-      merged = merged.filter((item) => {
-        const key = item.title.toLowerCase().slice(0, 64);
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
-      });
+      // Deduplicate simultaneous identical / similar stories across multiple websites
+      const seenLinks = new Set<string>();
+      const keptItems: typeof merged = [];
+      for (const item of merged) {
+        const normLink = normalizeSourceUrlServer(item.link);
+        if (normLink && seenLinks.has(normLink)) continue;
+        const matchedSameEvent = keptItems.some((k) =>
+          areHeadlinesSimilarServer(item.title, k.title),
+        );
+        if (matchedSameEvent) continue;
+        if (normLink) seenLinks.add(normLink);
+        keptItems.push(item);
+      }
+      merged = keptItems;
 
       const within30 = merged.filter((m) => m.within30Minutes);
 
@@ -1795,6 +1869,17 @@ async function startServer() {
     }
   });
 
+  // Deterministic unique SVG editorial cover endpoint (prevents any duplicate image fallback)
+  app.get('/api/news/unique-cover/:id.svg', (req, res) => {
+    const rawId = String(req.params.id || 'story').slice(0, 120);
+    const title = String(req.query.title || 'ALAMIVO Global News Briefing').slice(0, 140);
+    const cat = String(req.query.cat || 'International').slice(0, 48);
+    const { svg } = buildEditorialCoverSvgMarkup(title, cat, rawId);
+    res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.send(svg);
+  });
+
   // Rewrite external story into 100% copyright-free US SEO article + guaranteed unique copyright-free image
   app.post('/api/news/rewrite-and-publish', async (req, res) => {
     try {
@@ -1828,7 +1913,7 @@ async function startServer() {
 
       const seoPlugins = readSeoPluginsStore();
       const usaDirective = seoPlugins.usaEditorialTone !== false
-        ? '\nUS Readership & Google Discover Optimization:\n- Use crisp American English (AP Style), clear context for US & global readers, and high-CTR factual headlines crafted for Google Discover USA.\n- Emphasize impact, numbers, and authoritative attribution cleanly.'
+        ? '\nTier-1 Readership (USA, UK, Canada, Australia) & High-CPM Google Discover Optimization:\n- Use crisp international English (AP Style), authoritative financial/policy/tech context for US, UK, Canadian, and Australian readers, and high-CTR factual headlines crafted for Google Discover & social sharing.\n- Emphasize economic impact, numbers, consumer/industry takeaways, and clean attribution.'
         : '';
 
       const rewritePrompt = `You are a senior international newsroom editor for ALAMIVO ("The World, Within Reach.").
@@ -1952,6 +2037,35 @@ Allow: /
 Sitemap: ${baseUrl}/sitemap.xml
 Sitemap: ${baseUrl}/news-sitemap.xml
 `);
+  });
+
+  // IAB Authorized Digital Sellers (ads.txt) for Tier-1 US/UK/CA/AU Programmatic CPM Monetization
+  app.get('/ads.txt', (_req, res) => {
+    let rawPub = 'ca-pub-9876543210987654';
+    try {
+      const ws = readWorkspaceStore();
+      const wsPub = ws.portalSettings && typeof ws.portalSettings.adsensePublisherId === 'string'
+        ? ws.portalSettings.adsensePublisherId.trim()
+        : '';
+      if (wsPub) {
+        rawPub = wsPub;
+      } else if (fs.existsSync(SEED_DATA_FILE)) {
+        const seed = JSON.parse(fs.readFileSync(SEED_DATA_FILE, 'utf8')) as {
+          settings?: { adsensePublisherId?: string };
+        };
+        if (seed.settings?.adsensePublisherId) {
+          rawPub = seed.settings.adsensePublisherId.trim();
+        }
+      }
+    } catch {
+      // use fallback
+    }
+    const pubId = rawPub.replace(/^ca-/i, '');
+    res.type('text/plain; charset=utf-8').send(
+      `# ALAMIVO Authorized Digital Sellers (Tier-1 Programmatic Inventory: US, UK, CA, AU)\n` +
+      `google.com, ${pubId}, DIRECT, f08c47fec0942fa0\n` +
+      `OWNERDOMAIN=alamivo.com\n`,
+    );
   });
 
   // IndexNow verification file
@@ -2173,10 +2287,114 @@ ${rssItems}
     });
   });
 
+  const injectSocialMetaIntoHtml = (rawHtml: string, req: express.Request): string => {
+    const baseUrl = (process.env.APP_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
+    const reqPath = req.path || '/';
+    const canonicalUrl = `${baseUrl}${req.originalUrl || reqPath}`;
+
+    let pageTitle = 'ALAMIVO | The World, Within Reach.';
+    let pageDesc =
+      'ALAMIVO — Independent US, UK, Canada & Australia digital journalism. Breaking news, finance, technology, analysis, and broadsheet e-paper.';
+    let ogType = 'website';
+    let ogImagePath = DEFAULT_SITE_IMAGE;
+    let ogImageAlt = 'ALAMIVO — Explore Beyond the Unknown.';
+
+    const articleMatch = reqPath.match(/^\/article\/([^/?#]+)/i);
+    const categoryMatch = reqPath.match(/^\/category\/([^/?#]+)/i);
+
+    if (articleMatch) {
+      const slugOrId = decodeURIComponent(articleMatch[1]);
+      const found = getAllLiveFeedArticles().find(
+        (a) => a.slug === slugOrId || a.id === slugOrId,
+      );
+      if (found) {
+        pageTitle = `${found.title} | ALAMIVO`;
+        pageDesc = found.excerpt || found.title;
+        ogType = 'article';
+        ogImagePath = sanitizeSiteImageUrl(found.featuredImage);
+        ogImageAlt = found.title;
+      }
+    } else if (categoryMatch) {
+      const catClean = decodeURIComponent(categoryMatch[1])
+        .replace(/-/g, ' ')
+        .replace(/\b\w/g, (c) => c.toUpperCase());
+      pageTitle = `${catClean} News & Analysis | ALAMIVO`;
+      pageDesc = `Latest US, UK, Canada & Australia ${catClean} reporting, market insights, and breaking coverage on ALAMIVO.`;
+    } else if (reqPath === '/latest') {
+      pageTitle = 'Latest News & Breaking Updates | ALAMIVO';
+    } else if (reqPath === '/videos') {
+      pageTitle = 'Video Reports & Special Coverage | ALAMIVO';
+    } else if (reqPath === '/photos') {
+      pageTitle = 'Photo Gallery & Visual Stories | ALAMIVO';
+    }
+
+    const ogImageAbs = ogImagePath.startsWith('http')
+      ? ogImagePath
+      : `${baseUrl}${ogImagePath.startsWith('/') ? '' : '/'}${ogImagePath}`;
+
+    const escTitle = escapeXml(pageTitle);
+    const escDesc = escapeXml(pageDesc);
+    const escImg = escapeXml(ogImageAbs);
+    const escImgAlt = escapeXml(ogImageAlt);
+    const escUrl = escapeXml(canonicalUrl);
+
+    let out = rawHtml
+      .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escTitle}</title>`)
+      .replace(/(<meta\s+name="description"[\s\S]*?content=")[^"]*("[\s\S]*?>)/i, `$1${escDesc}$2`)
+      .replace(/(<meta\s+property="og:title"[\s\S]*?content=")[^"]*("[\s\S]*?>)/i, `$1${escTitle}$2`)
+      .replace(/(<meta\s+property="og:description"[\s\S]*?content=")[^"]*("[\s\S]*?>)/i, `$1${escDesc}$2`)
+      .replace(/(<meta\s+property="og:type"[\s\S]*?content=")[^"]*("[\s\S]*?>)/i, `$1${escapeXml(ogType)}$2`)
+      .replace(/(<meta\s+property="og:image"[\s\S]*?content=")[^"]*("[\s\S]*?>)/i, `$1${escImg}$2`)
+      .replace(/(<meta\s+property="og:image:alt"[\s\S]*?content=")[^"]*("[\s\S]*?>)/i, `$1${escImgAlt}$2`)
+      .replace(/(<meta\s+name="twitter:title"[\s\S]*?content=")[^"]*("[\s\S]*?>)/i, `$1${escTitle}$2`)
+      .replace(/(<meta\s+name="twitter:description"[\s\S]*?content=")[^"]*("[\s\S]*?>)/i, `$1${escDesc}$2`)
+      .replace(/(<meta\s+name="twitter:image"[\s\S]*?content=")[^"]*("[\s\S]*?>)/i, `$1${escImg}$2`)
+      .replace(/(<meta\s+name="twitter:image:alt"[\s\S]*?content=")[^"]*("[\s\S]*?>)/i, `$1${escImgAlt}$2`);
+
+    if (!/property="og:url"/i.test(out)) {
+      out = out.replace(
+        /<\/head>/i,
+        `    <meta property="og:url" content="${escUrl}" />\n` +
+        `    <link rel="canonical" href="${escUrl}" />\n` +
+        `    <link rel="alternate" hreflang="en-US" href="${escUrl}" />\n` +
+        `    <link rel="alternate" hreflang="en-GB" href="${escUrl}" />\n` +
+        `    <link rel="alternate" hreflang="en-CA" href="${escUrl}" />\n` +
+        `    <link rel="alternate" hreflang="en-AU" href="${escUrl}" />\n` +
+        `    <link rel="alternate" hreflang="x-default" href="${escUrl}" />\n` +
+        `  </head>`,
+      );
+    }
+    return out;
+  };
+
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
+    });
+    app.use(async (req, res, next) => {
+      if (
+        req.method !== 'GET' ||
+        req.path.startsWith('/api/') ||
+        req.path.startsWith('/uploads/') ||
+        req.path.startsWith('/assets/') ||
+        req.path.startsWith('/src/') ||
+        req.path.startsWith('/@') ||
+        req.path.startsWith('/node_modules/') ||
+        path.extname(req.path) ||
+        !(req.headers.accept || '').includes('text/html')
+      ) {
+        return next();
+      }
+      try {
+        const rawTemplate = fs.readFileSync(path.resolve(__dirname, 'index.html'), 'utf8');
+        const transformed = await vite.transformIndexHtml(req.originalUrl, rawTemplate);
+        const enriched = injectSocialMetaIntoHtml(transformed, req);
+        return res.status(200).set({ 'Content-Type': 'text/html' }).end(enriched);
+      } catch (err) {
+        vite.ssrFixStacktrace(err as Error);
+        return next(err);
+      }
     });
     app.use(vite.middlewares);
   } else {
@@ -2187,8 +2405,14 @@ ${rssItems}
         etag: true,
       }),
     );
-    app.get('*', (_req, res) => {
-      res.sendFile(path.join(distDir, 'index.html'));
+    app.get('*', (req, res) => {
+      try {
+        const rawHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
+        const enriched = injectSocialMetaIntoHtml(rawHtml, req);
+        return res.status(200).set({ 'Content-Type': 'text/html' }).end(enriched);
+      } catch {
+        return res.sendFile(path.join(distDir, 'index.html'));
+      }
     });
   }
 

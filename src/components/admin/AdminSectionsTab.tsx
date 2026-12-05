@@ -18,7 +18,7 @@ export function AdminSectionsTab() {
   };
 
   return (
-    <div className="space-y-4 text-xs">
+    <div className="space-y-2.5 text-xs">
       {editingSection && (
         <form
           onSubmit={async (e) => {
@@ -26,7 +26,7 @@ export function AdminSectionsTab() {
             await saveHomepageSection(editingSection);
             setEditingSection(null);
           }}
-          className="bg-white dark:bg-stone-900 border-2 border-rose-800 rounded-xs p-5 space-y-3"
+          className="bg-white dark:bg-stone-900 border-2 border-rose-800 rounded-xs p-3 space-y-2"
         >
           <div className="flex items-center justify-between">
             <h3 className="font-serif font-bold text-sm">
@@ -147,14 +147,14 @@ export function AdminSectionsTab() {
         </form>
       )}
 
-      <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-5 space-y-2.5">
-        <h2 className="font-serif font-bold text-base border-b border-stone-200 dark:border-stone-800 pb-2">
+      <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-3 space-y-1.5">
+        <h2 className="font-serif font-bold text-sm border-b border-stone-200 dark:border-stone-800 pb-1.5">
           Homepage Sections Order &amp; Layout ({homepageSections.length})
         </h2>
         {homepageSections.map((sec, idx) => (
           <div
             key={sec.id}
-            className="p-3 rounded border border-stone-200 dark:border-stone-800 flex flex-wrap items-center justify-between gap-3"
+            className="p-2 rounded border border-stone-200 dark:border-stone-800 flex flex-wrap items-center justify-between gap-2"
           >
             <div className="flex items-center gap-3 min-w-0">
               <span className="w-7 text-center font-mono font-bold text-stone-400">

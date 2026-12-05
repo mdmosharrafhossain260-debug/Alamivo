@@ -8,7 +8,21 @@ interface NewsImageProps {
   priority?: boolean;
 }
 
-const FALLBACK_BANNER = '/assets/aistudio/Bangladesh_News_Banner_with_River_Sunrise_aa821fe4.png';
+const DEFAULT_SITE_BANNER = '/assets/aistudio/Alamivo_Global_News_Horizon_ad7a4263.png';
+const LEGACY_DEFAULT_SUBSTRINGS = [
+  'hero_dhaka_metro_1795069583224',
+  'bangladesh_news_banner_with_river_sunrise',
+];
+
+function resolveSafeImageUrl(raw?: string): string {
+  const trimmed = (raw || '').trim();
+  if (!trimmed) return DEFAULT_SITE_BANNER;
+  const lower = trimmed.toLowerCase();
+  if (LEGACY_DEFAULT_SUBSTRINGS.some((needle) => lower.includes(needle))) {
+    return DEFAULT_SITE_BANNER;
+  }
+  return trimmed;
+}
 
 export function NewsImage({
   src,
@@ -17,12 +31,12 @@ export function NewsImage({
   className = 'w-full h-full object-cover',
   priority = false,
 }: NewsImageProps) {
-  const initialSrc = src && src.trim() ? src.trim() : FALLBACK_BANNER;
+  const initialSrc = resolveSafeImageUrl(src);
   const [imgSrc, setImgSrc] = useState(initialSrc);
   const [loaded, setLoaded] = useState(priority);
 
   useEffect(() => {
-    setImgSrc(src && src.trim() ? src.trim() : FALLBACK_BANNER);
+    setImgSrc(resolveSafeImageUrl(src));
   }, [src]);
 
   return (
@@ -43,8 +57,8 @@ export function NewsImage({
         fetchPriority={priority ? 'high' : 'low'}
         onLoad={() => setLoaded(true)}
         onError={() => {
-          if (imgSrc !== FALLBACK_BANNER) {
-            setImgSrc(FALLBACK_BANNER);
+          if (imgSrc !== DEFAULT_SITE_BANNER) {
+            setImgSrc(DEFAULT_SITE_BANNER);
           } else {
             setLoaded(true);
           }

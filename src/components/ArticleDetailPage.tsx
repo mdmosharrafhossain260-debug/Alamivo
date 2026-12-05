@@ -1,17 +1,21 @@
 import {
+  ArrowRight,
   Bookmark,
   Check,
   Clock,
   Copy,
   Eye,
   ExternalLink,
+  Flame,
   Image as ImageIcon,
   Mail,
   MessageSquare,
+  Newspaper,
   Play,
   Printer,
   Share2,
   ShoppingBag,
+  TrendingUp,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -24,6 +28,7 @@ import {
   formatNum,
   formatRelativeTime,
 } from '../utils/dateAndFormat';
+import { normalizeImageKey } from '../utils/dedupe';
 import { AdBanner } from './AdBanner';
 import { NewsImage } from './NewsImage';
 
@@ -45,7 +50,11 @@ export function ArticleDetailPage({
   onOpenAuth,
 }: ArticleDetailPageProps) {
   const {
+    articles,
+    affiliateLinks,
+    settings,
     comments,
+    reporters,
     addComment,
     savedIds,
     toggleBookmark,
@@ -72,6 +81,62 @@ export function ArticleDetailPage({
 
   const seoShare = useMemo(() => buildSeoSocialShare(article), [article]);
 
+  const sidebarData = useMemo(() => {
+    const usedIds = new Set<string>([article.id]);
+    const usedImgs = new Set<string>();
+    const mainImgKey = normalizeImageKey(article.featuredImage);
+    if (mainImgKey) usedImgs.add(mainImgKey);
+
+    // Reserve the 6 grid stories shown below the article body so sidebar stories stay unique
+    for (const rel of relatedArticles.slice(0, 6)) {
+      usedIds.add(rel.id);
+      const rk = normalizeImageKey(rel.featuredImage);
+      if (rk) usedImgs.add(rk);
+    }
+
+    const takeUnique = (pool: Article[], limit: number): Article[] => {
+      const picked: Article[] = [];
+      for (const item of pool) {
+        if (usedIds.has(item.id)) continue;
+        const imgKey = normalizeImageKey(item.featuredImage);
+        if (imgKey && usedImgs.has(imgKey)) continue;
+        usedIds.add(item.id);
+        if (imgKey) usedImgs.add(imgKey);
+        picked.push(item);
+        if (picked.length >= limit) break;
+      }
+      return picked;
+    };
+
+    const readMoreList = takeUnique(
+      [...relatedArticles.slice(6), ...articles.filter((a) => a.categoryId === article.categoryId)],
+      3,
+    );
+    const trendingList = takeUnique(
+      [...articles].sort((a, b) => (b.viewCount || 0) - (a.viewCount || 0)),
+      4,
+    );
+
+    const matchingAffiliates = affiliateLinks
+      .filter((affItem) => {
+        if (affItem.isActive === false) return false;
+        if (article.affiliateProduct && affItem.id === article.affiliateProduct.id) return false;
+        const targets = (affItem.targetCategories || []).map((t) => t.toLowerCase());
+        if (targets.length === 0 || targets.includes('all')) return true;
+        return (
+          targets.includes(article.categoryId.toLowerCase()) ||
+          targets.includes(article.categoryName.toLowerCase())
+        );
+      })
+      .slice(0, 1);
+
+    return {
+      readMoreList,
+      trendingList,
+      matchingAffiliates,
+    };
+  }, [article, relatedArticles, articles, affiliateLinks]);
+
   // Dynamically update document SEO & OpenGraph tags for clean social link cards
   useEffect(() => {
     const prevTitle = document.title;
@@ -82,11 +147,25 @@ export function ArticleDetailPage({
       if (el) el.setAttribute('content', content);
     };
 
+    const rawImg = (article.featuredImage || '').trim();
+    const isLegacyDefault =
+      !rawImg ||
+      rawImg.toLowerCase().includes('hero_dhaka_metro_1795069583224') ||
+      rawImg.toLowerCase().includes('bangladesh_news_banner_with_river_sunrise');
+    const resolvedPath = isLegacyDefault
+      ? '/assets/aistudio/Alamivo_Global_News_Horizon_ad7a4263.png'
+      : rawImg;
+    const ogImgAbs = resolvedPath.startsWith('http')
+      ? resolvedPath
+      : `${window.location.origin}${resolvedPath.startsWith('/') ? '' : '/'}${resolvedPath}`;
+
     setMeta('meta[name="description"]', seoShare.seoDescription);
     setMeta('meta[property="og:title"]', seoShare.seoTitle);
     setMeta('meta[property="og:description"]', seoShare.seoDescription);
+    setMeta('meta[property="og:image"]', ogImgAbs);
     setMeta('meta[name="twitter:title"]', seoShare.seoTitle);
     setMeta('meta[name="twitter:description"]', seoShare.seoDescription);
+    setMeta('meta[name="twitter:image"]', ogImgAbs);
 
     let kwMeta = document.querySelector('meta[name="keywords"]');
     if (!kwMeta) {
@@ -260,7 +339,7 @@ export function ArticleDetailPage({
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-10 space-y-6">
       <AdBanner slotId="AD-SINGLE-TOP" adSlots={adSlots} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Main Reading Column */}
         <div className="lg:col-span-8 space-y-5">
           {/* Headline & Meta Header with Category directly above Headline (no Home > breadcrumb, tight gap) */}
@@ -282,31 +361,38 @@ export function ArticleDetailPage({
             <h1 className="w-full wrap-break-word text-2xl sm:text-3xl md:text-4xl font-bold font-serif text-stone-950 dark:text-stone-50 leading-tight">
               {article.title}
             </h1>
-            <p className="text-base sm:text-lg text-stone-600 dark:text-stone-300 leading-relaxed pt-0.5">
-              {article.excerpt}
-            </p>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs text-stone-500 dark:text-stone-400">
-              <div className="space-y-0.5">
-                <p className="font-bold text-stone-800 dark:text-stone-200">
-                  {article.authorName}
-                  {article.authorDesignation && (
-                    <span className="font-normal text-stone-500"> · {article.authorDesignation}</span>
-                  )}
-                </p>
-                <p>Published: {formatDate(article.publishedAt, true)}</p>
-              </div>
-              <div className="flex items-center gap-4 tabular-nums">
-                <span className="flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5" />
-                  {formatNum(article.readingTimeMinutes)} min read
-                </span>
-                <span className="flex items-center gap-1">
-                  <Eye className="w-3.5 h-3.5" />
-                  {formatNum(article.viewCount)} views
-                </span>
-              </div>
-            </div>
+            {(() => {
+              const matchedReporter = reporters.find(
+                (r) =>
+                  r.name.trim().toLowerCase() === (article.authorName || '').trim().toLowerCase(),
+              );
+              const authorRole =
+                (article.authorDesignation || '').trim() ||
+                matchedReporter?.designation ||
+                'Senior Staff Reporter';
+              return (
+                <div className="flex items-center justify-between gap-4 pt-1 text-xs text-stone-500 dark:text-stone-400 flex-nowrap overflow-x-auto no-scrollbar whitespace-nowrap">
+                  <p className="whitespace-nowrap">
+                    <span className="font-bold text-stone-800 dark:text-stone-200">
+                      {article.authorName} · {authorRole}
+                    </span>
+                    <span className="mx-1.5 text-stone-300 dark:text-stone-700">|</span>
+                    <span>Published: {formatDate(article.publishedAt, true)}</span>
+                  </p>
+                  <div className="flex items-center gap-3 tabular-nums shrink-0 whitespace-nowrap">
+                    <span className="flex items-center gap-1">
+                      <Clock className="w-3.5 h-3.5" />
+                      {formatNum(article.readingTimeMinutes)} min read
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Eye className="w-3.5 h-3.5" />
+                      {formatNum(article.viewCount)} views
+                    </span>
+                  </div>
+                </div>
+              );
+            })()}
 
             <AdBanner slotId="AD-SINGLE-TITLE" adSlots={adSlots} className="pt-2" />
 
@@ -597,44 +683,45 @@ export function ArticleDetailPage({
               </div>
             </div>
           )}
-
-          {/* Related Stories Grid */}
-          <section className="pt-6 border-t border-stone-200 dark:border-stone-800 space-y-4">
-            <h3 className="text-lg font-bold font-serif text-stone-900 dark:text-stone-100">
-              More from this section
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {relatedArticles.slice(0, 6).map((rel) => (
-                <article
-                  key={`rel-${rel.id}`}
-                  onClick={() => onNavigate('article', rel.slug)}
-                  className="group bg-white dark:bg-stone-900/60 border border-stone-200/90 dark:border-stone-800 rounded-xs overflow-hidden flex flex-col justify-between hover:shadow-md hover:border-rose-400 dark:hover:border-rose-800/80 transition-all duration-300 cursor-pointer"
-                >
-                  <div>
-                    <div className="relative aspect-16/10 w-full overflow-hidden bg-stone-100 dark:bg-stone-800">
-                      <NewsImage
-                        src={rel.featuredImage}
-                        alt={rel.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-                      />
+          {/* Related Stories Grid directly below Tags with zero empty gap */}
+          {relatedArticles.length > 0 && (
+            <section className="pt-5 border-t border-stone-200 dark:border-stone-800 space-y-4">
+              <h3 className="text-lg font-bold font-serif text-stone-900 dark:text-stone-100">
+                More from this section
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {relatedArticles.slice(0, 6).map((rel, idx) => (
+                  <article
+                    key={`rel-${rel.id}`}
+                    onClick={() => onNavigate('article', rel.slug)}
+                    className={`${idx >= 3 ? 'lg:hidden ' : ''}group bg-white dark:bg-stone-900/60 border border-stone-200/90 dark:border-stone-800 rounded-xs overflow-hidden flex flex-col justify-between hover:shadow-md hover:border-rose-400 dark:hover:border-rose-800/80 transition-all duration-300 cursor-pointer`}
+                  >
+                    <div>
+                      <div className="relative aspect-16/10 w-full overflow-hidden bg-stone-100 dark:bg-stone-800">
+                        <NewsImage
+                          src={rel.featuredImage}
+                          alt={rel.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                        />
+                      </div>
+                      <div className="p-3.5 space-y-2">
+                        <span className="text-[11px] font-semibold text-rose-800 dark:text-rose-400 block">
+                          {rel.categoryName}
+                        </span>
+                        <h4 className="text-base font-bold font-serif text-stone-950 dark:text-stone-50 group-hover:text-rose-800 dark:group-hover:text-rose-400 leading-snug transition-colors">
+                          {rel.title}
+                        </h4>
+                      </div>
                     </div>
-                    <div className="p-3.5 space-y-2">
-                      <span className="text-[11px] font-semibold text-rose-800 dark:text-rose-400 block">
-                        {rel.categoryName}
-                      </span>
-                      <h4 className="text-base font-bold font-serif text-stone-950 dark:text-stone-50 group-hover:text-rose-800 dark:group-hover:text-rose-400 leading-snug transition-colors">
-                        {rel.title}
-                      </h4>
+                    <div className="px-3.5 pb-3 pt-2 border-t border-stone-100 dark:border-stone-800/60 flex items-center justify-between text-[11px] text-stone-500 dark:text-stone-400">
+                      <span className="truncate max-w-[120px]">{rel.authorName}</span>
+                      <span>{formatRelativeTime(rel.publishedAt)}</span>
                     </div>
-                  </div>
-                  <div className="px-3.5 pb-3 pt-2 border-t border-stone-100 dark:border-stone-800/60 flex items-center justify-between text-[11px] text-stone-500 dark:text-stone-400">
-                    <span className="truncate max-w-[120px]">{rel.authorName}</span>
-                    <span>{formatRelativeTime(rel.publishedAt)}</span>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
 
           <AdBanner slotId="AD-16" adSlots={adSlots} className="-mt-2!" />
 
@@ -719,64 +806,33 @@ export function ArticleDetailPage({
           <AdBanner slotId="AD-17" adSlots={adSlots} className="-mt-2!" />
         </div>
 
-        {/* Sidebar */}
-        <aside className="lg:col-span-4 space-y-6">
-          <AdBanner slotId="AD-11" adSlots={adSlots} />
+        {/* Continuous Right Sidebar (Stretches full column height so sticky 3-ad 300:250 block rides alongside More from this section & Comments) */}
+        <aside className="lg:col-span-4 space-y-4">
+          <AdBanner slotId="AD-11" adSlots={adSlots} variant="sidebar" />
 
-          <div className="bg-white dark:bg-stone-900/40 border border-stone-200 dark:border-stone-800 rounded-xs p-4 space-y-3 shadow-2xs">
-            <div className="border-b border-stone-200 dark:border-stone-800 pb-2">
-              <h3 className="text-base font-bold font-serif text-stone-900 dark:text-stone-100">
-                Read More: {article.categoryName}
-              </h3>
-            </div>
-            <div className="divide-y divide-stone-200 dark:divide-stone-800">
-              {relatedArticles.slice(0, 3).map((item) => (
-                <article
-                  key={`side-more-${item.id}`}
-                  onClick={() => onNavigate('article', item.slug)}
-                  className="py-3 first:pt-0 last:pb-0 group cursor-pointer flex gap-3 items-start"
-                >
-                  <div className="w-20 shrink-0 aspect-16/10 overflow-hidden bg-stone-100 dark:bg-stone-800 rounded-xs">
-                    <NewsImage src={item.featuredImage} alt={item.title} className="w-full h-full object-cover" />
-                  </div>
-                  <div className="min-w-0">
-                    <h4 className="text-xs sm:text-sm font-bold font-serif text-stone-900 dark:text-stone-100 group-hover:text-rose-800 dark:group-hover:text-rose-400 leading-snug">
-                      {item.title}
-                    </h4>
-                    <span className="text-[11px] text-stone-400 block mt-1">
-                      {formatRelativeTime(item.publishedAt)}
-                    </span>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-
-          <AdBanner slotId="AD-22" adSlots={adSlots} />
-
-          {relatedArticles.length > 3 && (
-            <div className="bg-white dark:bg-stone-900/40 border border-stone-200 dark:border-stone-800 rounded-xs p-4 space-y-3 shadow-2xs">
+          {sidebarData.readMoreList.length > 0 && (
+            <div className="bg-white dark:bg-stone-900/40 border border-stone-200 dark:border-stone-800 rounded-xs p-3.5 space-y-2.5 shadow-2xs">
               <div className="border-b border-stone-200 dark:border-stone-800 pb-2 flex items-center justify-between">
-                <h3 className="text-base font-bold font-serif text-stone-900 dark:text-stone-100">
-                  Most Read News
+                <h3 className="text-sm font-bold font-serif text-stone-900 dark:text-stone-100 flex items-center gap-1.5">
+                  <Newspaper className="w-4 h-4 text-rose-800 dark:text-rose-400" />
+                  <span>Read More: {article.categoryName}</span>
                 </h3>
-                <span className="text-[11px] text-stone-400">Popular</span>
               </div>
               <div className="divide-y divide-stone-200 dark:divide-stone-800">
-                {relatedArticles.slice(3, 6).map((item) => (
+                {sidebarData.readMoreList.map((item) => (
                   <article
-                    key={`side-pop-${item.id}`}
+                    key={`side-more-${item.id}`}
                     onClick={() => onNavigate('article', item.slug)}
-                    className="py-3 first:pt-0 last:pb-0 group cursor-pointer flex gap-3 items-start"
+                    className="py-2 first:pt-0 last:pb-0 group cursor-pointer flex gap-2.5 items-start"
                   >
                     <div className="w-20 shrink-0 aspect-16/10 overflow-hidden bg-stone-100 dark:bg-stone-800 rounded-xs">
                       <NewsImage src={item.featuredImage} alt={item.title} className="w-full h-full object-cover" />
                     </div>
                     <div className="min-w-0">
-                      <h4 className="text-xs sm:text-sm font-bold font-serif text-stone-900 dark:text-stone-100 group-hover:text-rose-800 dark:group-hover:text-rose-400 leading-snug">
+                      <h4 className="text-xs font-bold font-serif text-stone-900 dark:text-stone-100 group-hover:text-rose-800 dark:group-hover:text-rose-400 leading-snug">
                         {item.title}
                       </h4>
-                      <span className="text-[11px] text-stone-400 block mt-1">
+                      <span className="text-[10px] text-stone-400 block mt-0.5">
                         {formatRelativeTime(item.publishedAt)}
                       </span>
                     </div>
@@ -786,10 +842,132 @@ export function ArticleDetailPage({
             </div>
           )}
 
-          <div className="sticky top-16 space-y-3">
-            <AdBanner slotId="AD-23" adSlots={adSlots} />
-            <AdBanner slotId="AD-21" adSlots={adSlots} />
+          <AdBanner slotId="AD-22" adSlots={adSlots} variant="sidebar" />
+
+          {sidebarData.trendingList.length > 0 && (
+            <div className="bg-white dark:bg-stone-900/40 border border-stone-200 dark:border-stone-800 rounded-xs p-3.5 space-y-2.5 shadow-2xs">
+              <div className="border-b border-stone-200 dark:border-stone-800 pb-2 flex items-center justify-between">
+                <h3 className="text-sm font-bold font-serif text-stone-900 dark:text-stone-100 flex items-center gap-1.5">
+                  <TrendingUp className="w-4 h-4 text-rose-800 dark:text-rose-400" />
+                  <span>Trending &amp; Most Read</span>
+                </h3>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-rose-800 dark:text-rose-400 flex items-center gap-1">
+                  <Flame className="w-3 h-3" />
+                  Top
+                </span>
+              </div>
+              <div className="divide-y divide-stone-200 dark:divide-stone-800">
+                {sidebarData.trendingList.map((item, idx) => (
+                  <article
+                    key={`side-trend-${item.id}`}
+                    onClick={() => onNavigate('article', item.slug)}
+                    className="py-2 first:pt-0 last:pb-0 group cursor-pointer flex gap-2.5 items-start"
+                  >
+                    <span className="w-6 h-6 rounded-xs bg-stone-100 dark:bg-stone-800 text-rose-900 dark:text-amber-300 font-serif font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                      {idx + 1}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <h4 className="text-xs font-bold font-serif text-stone-900 dark:text-stone-100 group-hover:text-rose-800 dark:group-hover:text-rose-400 leading-snug">
+                        {item.title}
+                      </h4>
+                      <div className="flex items-center gap-2 text-[10px] text-stone-400 mt-0.5">
+                        <span className="text-rose-800/90 dark:text-rose-400 font-semibold">
+                          {item.categoryName}
+                        </span>
+                        <span>·</span>
+                        <span className="flex items-center gap-0.5">
+                          <Eye className="w-3 h-3" />
+                          {formatNum(item.viewCount || 0)}
+                        </span>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {sidebarData.matchingAffiliates.length > 0 && (
+            <div className="bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/60 rounded-xs p-3.5 space-y-2">
+              <div className="flex items-center justify-between border-b border-amber-200/80 dark:border-amber-900/50 pb-1.5">
+                <span className="text-[11px] font-bold text-amber-900 dark:text-amber-300 flex items-center gap-1.5">
+                  <ShoppingBag className="w-3.5 h-3.5" />
+                  <span>Recommended Partner Offer</span>
+                </span>
+                <span className="text-[9px] uppercase tracking-wider text-stone-500 font-semibold">
+                  Sponsored
+                </span>
+              </div>
+              {sidebarData.matchingAffiliates.map((item) => (
+                <div
+                  key={`side-aff-${item.id}`}
+                  className="p-2.5 rounded bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-1.5"
+                >
+                  <div className="flex items-center justify-between gap-2 text-[10px]">
+                    <span className="font-bold text-rose-800 dark:text-rose-400 truncate">
+                      {item.platform}
+                    </span>
+                    {item.priceText && (
+                      <span className="font-bold text-stone-900 dark:text-stone-100 shrink-0">
+                        {item.priceText}
+                      </span>
+                    )}
+                  </div>
+                  <p className="font-serif font-bold text-xs text-stone-900 dark:text-stone-100 leading-snug">
+                    {item.title}
+                  </p>
+                  <a
+                    href={item.productUrl}
+                    target="_blank"
+                    rel="noopener noreferrer sponsored"
+                    onClick={() => recordAffiliateClick(item.id)}
+                    className="w-full py-1.5 px-2.5 rounded bg-rose-900 hover:bg-rose-800 text-white text-[11px] font-bold flex items-center justify-center gap-1 transition-colors"
+                  >
+                    <span>{item.ctaText || 'Explore Offer'}</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="bg-stone-900 text-stone-100 border border-stone-800 rounded-xs p-3 space-y-2">
+            <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-amber-400 font-bold">
+              <span>Daily Digital Broadsheet</span>
+              <span>{settings.epaperVolume || 'ALAMIVO Print'}</span>
+            </div>
+            <p className="font-serif font-bold text-xs leading-snug">
+              {settings.epaperEdition || 'International Print Edition'}
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => onNavigate('epaper')}
+                className="py-1.5 px-2.5 bg-rose-800 hover:bg-rose-700 text-white text-xs font-bold rounded flex items-center justify-center gap-1 cursor-pointer"
+              >
+                <Newspaper className="w-3.5 h-3.5" />
+                <span>Read E-Paper</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('latest')}
+                className="py-1.5 px-2.5 bg-stone-800 hover:bg-stone-700 text-stone-100 text-xs font-bold rounded flex items-center justify-center gap-1 cursor-pointer"
+              >
+                <span>Latest 100</span>
+                <ArrowRight className="w-3 h-3" />
+              </button>
+            </div>
           </div>
+
+          {relatedArticles.length > 0 && (
+            <div
+              aria-label="More from this section sticky sponsor sidebar"
+              className="hidden lg:flex lg:flex-col lg:items-center lg:sticky lg:top-16 space-y-3"
+            >
+              <AdBanner slotId="AD-21" adSlots={adSlots} variant="sidebar" className="mb-0!" />
+              <AdBanner slotId="AD-31" adSlots={adSlots} variant="sidebar" className="mb-0!" />
+            </div>
+          )}
         </aside>
       </div>
     </div>

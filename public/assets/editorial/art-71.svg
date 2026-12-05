@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#374151"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f87171" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#f87171" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#ffffff" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <circle cx="868" cy="173" r="338.1" fill="url(#glow)"/>
+  <circle cx="868" cy="173" r="161" fill="none" stroke="#f87171" stroke-opacity="0.34" stroke-width="2"/>
+  <circle cx="868" cy="173" r="100" fill="none" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.5" stroke-dasharray="8 6"/>
+  <circle cx="740" cy="258" r="28" fill="#f87171" fill-opacity="0.12" stroke="#f87171" stroke-opacity="0.35" stroke-width="1.5"/><circle cx="805" cy="163" r="37" fill="#f87171" fill-opacity="0.12" stroke="#f87171" stroke-opacity="0.35" stroke-width="1.5"/><circle cx="870" cy="176" r="46" fill="#f87171" fill-opacity="0.12" stroke="#f87171" stroke-opacity="0.35" stroke-width="1.5"/><circle cx="935" cy="275" r="55" fill="#f87171" fill-opacity="0.12" stroke="#f87171" stroke-opacity="0.35" stroke-width="1.5"/><circle cx="1000" cy="223" r="64" fill="#f87171" fill-opacity="0.12" stroke="#f87171" stroke-opacity="0.35" stroke-width="1.5"/><circle cx="1065" cy="170" r="73" fill="#f87171" fill-opacity="0.12" stroke="#f87171" stroke-opacity="0.35" stroke-width="1.5"/>
+  <path d="M0 570 Q 548 503 1200 520 L 1200 675 L 0 675 Z" fill="#000000" fill-opacity="0.34"/>
+  <rect x="48" y="48" width="1104" height="579" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1.5"/>
+  <rect x="88" y="96" width="10" height="34" fill="#f87171"/>
+  <text x="112" y="122" fill="#f87171" font-family="system-ui, sans-serif" font-size="20" font-weight="800" letter-spacing="3.5">CRIME &amp; LAW</text>
+  <text x="88" y="255" fill="#ffffff" font-family="Georgia, 'Times New Roman', serif" font-size="40" font-weight="700">Cyber Crime Unit Busts Online</text>
+  <text x="88" y="309" fill="#ffffff" font-family="Georgia, 'Times New Roman', serif" font-size="40" font-weight="700">Financial Fraud Ring, Arrests</text>
+  <text x="88" y="363" fill="#ffffff" font-family="Georgia, 'Times New Roman', serif" font-size="40" font-weight="700">Four</text>
+  <line x1="88" y1="536" x2="260" y2="536" stroke="#f87171" stroke-width="3"/>
+  <text x="88" y="576" fill="#ffffff" fill-opacity="0.82" font-family="system-ui, sans-serif" font-size="18" font-weight="700" letter-spacing="3.5">ALAMIVO EDITORIAL DESK · 2026-10-01</text>
+</svg>

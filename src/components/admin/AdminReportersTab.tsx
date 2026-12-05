@@ -30,7 +30,7 @@ export function AdminReportersTab({
   const [savingRep, setSavingRep] = useState(false);
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 text-xs">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 text-xs">
       <form
         onSubmit={async (e) => {
           e.preventDefault();
@@ -70,7 +70,7 @@ export function AdminReportersTab({
             setSavingRep(false);
           }
         }}
-        className="lg:col-span-4 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-5 space-y-3 h-fit"
+        className="lg:col-span-4 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-3 space-y-2 h-fit"
       >
         <div className="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 pb-2">
           <h2 className="font-serif font-bold text-sm flex items-center gap-1.5">
@@ -123,12 +123,12 @@ export function AdminReportersTab({
           />
         </div>
 
-        <div className="p-3 rounded bg-stone-50 dark:bg-stone-800/60 border border-stone-200 dark:border-stone-700 space-y-2.5">
+        <div className="p-2.5 rounded bg-stone-50 dark:bg-stone-800/60 border border-stone-200 dark:border-stone-700 space-y-2">
           <div className="flex items-center gap-1.5 font-bold text-rose-800 dark:text-amber-300">
             <Lock className="w-3.5 h-3.5" />
             <span>Staff Login Credentials &amp; Role Access</span>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
               <label className="font-bold block mb-1">Login Username</label>
               <input
@@ -255,13 +255,13 @@ export function AdminReportersTab({
         </button>
       </form>
 
-      <div className="lg:col-span-8 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-5 space-y-3">
-        <h3 className="font-serif font-bold text-sm border-b border-stone-200 dark:border-stone-800 pb-2">
+      <div className="lg:col-span-8 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-3 space-y-2">
+        <h3 className="font-serif font-bold text-sm border-b border-stone-200 dark:border-stone-800 pb-1.5">
           Newsroom Reporters &amp; Correspondents ({reporters.length})
         </h3>
         <div className="divide-y divide-stone-200 dark:divide-stone-800">
           {reporters.map((rep) => (
-            <div key={rep.id} className="py-3 flex flex-wrap items-center justify-between gap-3">
+            <div key={rep.id} className="py-2 flex flex-wrap items-center justify-between gap-2.5">
               <div className="flex items-center gap-3 min-w-0">
                 {rep.photoUrl ? (
                   <img

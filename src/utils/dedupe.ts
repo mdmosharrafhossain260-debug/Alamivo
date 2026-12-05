@@ -10,6 +10,7 @@ const STOP_WORDS = new Set([
 export function normalizeHeadlineKey(title: string): string {
   return String(title || '')
     .toLowerCase()
+    .replace(/^(breaking|live|watch|update|exclusive|analysis|opinion|video|report)\s*[:\-–|]\s*/i, '')
     .replace(/[^a-z0-9\s]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -19,6 +20,27 @@ export function extractMeaningfulTokens(title: string): string[] {
   const words = normalizeHeadlineKey(title).split(' ').filter(Boolean);
   const meaningful = words.filter((w) => w.length >= 3 && !STOP_WORDS.has(w));
   return Array.from(new Set(meaningful.length >= 2 ? meaningful : words));
+}
+
+function bigramDice(a: string, b: string): number {
+  const s1 = a.replace(/\s+/g, '');
+  const s2 = b.replace(/\s+/g, '');
+  if (s1.length < 4 || s2.length < 4) return 0;
+  const counts = new Map<string, number>();
+  for (let i = 0; i < s1.length - 1; i += 1) {
+    const bg = s1.slice(i, i + 2);
+    counts.set(bg, (counts.get(bg) || 0) + 1);
+  }
+  let matches = 0;
+  for (let i = 0; i < s2.length - 1; i += 1) {
+    const bg = s2.slice(i, i + 2);
+    const c = counts.get(bg) || 0;
+    if (c > 0) {
+      counts.set(bg, c - 1);
+      matches += 1;
+    }
+  }
+  return (2 * matches) / (s1.length - 1 + (s2.length - 1));
 }
 
 export function normalizeImageKey(url?: string): string {
@@ -52,7 +74,11 @@ export function areHeadlinesSimilar(titleA: string, titleB: string): boolean {
   const normB = normalizeHeadlineKey(titleB);
   if (!normA || !normB) return false;
   if (normA === normB) return true;
-  if (normA.length >= 24 && (normA.includes(normB) || normB.includes(normA))) return true;
+  if (normA.length >= 20 && normB.length >= 20 && (normA.includes(normB) || normB.includes(normA))) {
+    return true;
+  }
+
+  if (bigramDice(normA, normB) >= 0.64) return true;
 
   const tokensA = extractMeaningfulTokens(titleA);
   const tokensB = extractMeaningfulTokens(titleB);
@@ -68,7 +94,11 @@ export function areHeadlinesSimilar(titleA: string, titleB: string): boolean {
   const overlapCoeff = overlap / minSize;
   const jaccard = overlap / (tokensA.length + tokensB.length - overlap);
 
-  return (overlapCoeff >= 0.78 && overlap >= 3) || (jaccard >= 0.65 && maxSize >= 4);
+  return (
+    (overlapCoeff >= 0.58 && overlap >= 3) ||
+    (jaccard >= 0.45 && maxSize >= 4 && overlap >= 3) ||
+    overlap >= 4
+  );
 }
 
 export interface DuplicateMatchResult {

@@ -26,7 +26,7 @@ import {
 import React, { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { Article, PageRoute, SiteSettings } from '../../types/news';
-import { STAFF_ROLE_META } from '../../utils/dateAndFormat';
+import { isBreakingItemLive, STAFF_ROLE_META } from '../../utils/dateAndFormat';
 import { AlamivoLogo } from '../AlamivoLogo';
 import { GoogleGIcon } from '../account/GoogleGIcon';
 import { AdminAdsTab } from './AdminAdsTab';
@@ -202,7 +202,7 @@ export function AdminDashboard({
   }, [settings]);
 
   const activeBreakingCount = useMemo(
-    () => breakingNews.filter((b) => b.isActive).length,
+    () => breakingNews.filter((b) => isBreakingItemLive(b)).length,
     [breakingNews],
   );
   const enabledAdsCount = useMemo(
@@ -370,7 +370,7 @@ export function AdminDashboard({
       id: 'seo',
       label: 'GSC & SEO',
       icon: <Globe className="w-4 h-4" />,
-      badge: settings.autoSeoSubmit !== false ? 'AUTO' : 'MAN',
+      badge: settings.autoSeoSubmit === true ? 'AUTO' : 'MAN',
     },
     {
       id: 'audit',
@@ -394,15 +394,15 @@ export function AdminDashboard({
       )}
 
       <aside
-        className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-[#11141c] text-stone-200 border-r border-stone-800 flex flex-col justify-between transition-transform duration-200 shrink-0 ${
+        className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-56 bg-[#11141c] text-stone-200 border-r border-stone-800 flex flex-col justify-between transition-transform duration-200 shrink-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
         <div className="flex flex-col min-h-0 flex-1">
-          <div className="px-4 py-4 border-b border-stone-800 flex items-center justify-between">
+          <div className="px-3 py-2.5 border-b border-stone-800 flex items-center justify-between">
             <div className="space-y-0.5">
               <AlamivoLogo variant="dark" size="sm" showTagline={false} />
-              <p className="text-[10px] uppercase tracking-[0.14em] text-amber-400 font-bold">
+              <p className="text-[9px] uppercase tracking-[0.14em] text-amber-400 font-bold">
                 Editorial CMS Studio
               </p>
             </div>
@@ -415,7 +415,7 @@ export function AdminDashboard({
             </button>
           </div>
 
-          <nav className="p-2.5 space-y-0.5 overflow-y-auto flex-1">
+          <nav className="p-1.5 space-y-0.5 overflow-y-auto flex-1">
             {navItems.map((item) => {
               const active = activeTab === item.id;
               return (
@@ -426,13 +426,13 @@ export function AdminDashboard({
                     setActiveTab(item.id);
                     setSidebarOpen(false);
                   }}
-                  className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xs text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`w-full flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xs text-[11px] font-semibold transition-colors cursor-pointer ${
                     active
                       ? 'bg-rose-800 text-white shadow-xs'
                       : 'text-stone-300 hover:bg-stone-800/80 hover:text-white'
                   }`}
                 >
-                  <span className="flex items-center gap-2.5 truncate">
+                  <span className="flex items-center gap-2 truncate">
                     <span className={active ? 'text-amber-300' : 'text-stone-400'}>{item.icon}</span>
                     <span className="truncate">{item.label}</span>
                   </span>
@@ -453,7 +453,7 @@ export function AdminDashboard({
           </nav>
         </div>
 
-        <div className="p-3 border-t border-stone-800 space-y-2.5 bg-[#0c0e14]">
+        <div className="p-2.5 border-t border-stone-800 space-y-2 bg-[#0c0e14]">
           <div className="flex items-center gap-2.5">
             {isAdmin && reader?.photoURL ? (
               <img
@@ -508,20 +508,20 @@ export function AdminDashboard({
       </aside>
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 bg-white dark:bg-[#12151b] border-b border-stone-200 dark:border-stone-800 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
+        <header className="sticky top-0 z-30 bg-white dark:bg-[#12151b] border-b border-stone-200 dark:border-stone-800 px-3 sm:px-4 py-2 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-1.5 rounded border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 cursor-pointer"
+              className="lg:hidden p-1 rounded border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 cursor-pointer"
             >
-              <Menu className="w-5 h-5" />
+              <Menu className="w-4 h-4" />
             </button>
             <div className="min-w-0">
-              <h1 className="font-serif font-bold text-lg sm:text-xl text-stone-900 dark:text-stone-100 truncate">
+              <h1 className="font-serif font-bold text-base sm:text-lg text-stone-900 dark:text-stone-100 truncate leading-tight">
                 {currentNav?.label}
               </h1>
-              <p className="text-[11px] text-stone-500 dark:text-stone-400 hidden sm:block">
+              <p className="text-[10px] text-stone-500 dark:text-stone-400 hidden sm:block truncate">
                 ALAMIVO — {settings.tagline} ·{' '}
                 {isAdmin
                   ? 'Full Administrator CMS'
@@ -532,7 +532,7 @@ export function AdminDashboard({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             {allowedTabs.includes('editor') && (
               <button
                 type="button"
@@ -540,7 +540,7 @@ export function AdminDashboard({
                   resetEditor();
                   setActiveTab('editor');
                 }}
-                className="px-3 py-1.5 bg-rose-900 hover:bg-rose-800 text-white text-xs font-bold rounded flex items-center gap-1.5 cursor-pointer"
+                className="px-2.5 py-1 bg-rose-900 hover:bg-rose-800 text-white text-[11px] font-bold rounded flex items-center gap-1 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>New Article</span>
@@ -549,7 +549,7 @@ export function AdminDashboard({
             <button
               type="button"
               onClick={() => onNavigate('home')}
-              className="px-3 py-1.5 bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 text-xs font-bold rounded flex items-center gap-1.5 cursor-pointer border border-stone-200 dark:border-stone-700"
+              className="px-2.5 py-1 bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 text-[11px] font-bold rounded flex items-center gap-1 cursor-pointer border border-stone-200 dark:border-stone-700"
             >
               <ExternalLink className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">View Live Portal</span>
@@ -557,7 +557,7 @@ export function AdminDashboard({
           </div>
         </header>
 
-        <main className="p-4 sm:p-6 space-y-6 max-w-7xl w-full mx-auto">
+        <main className="p-2 sm:p-3 space-y-2.5 w-full">
           {activeTab === 'overview' && (
             <AdminOverviewTab
               setActiveTab={setActiveTab}

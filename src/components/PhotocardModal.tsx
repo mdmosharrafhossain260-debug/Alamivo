@@ -255,7 +255,12 @@ export function PhotocardModal({ article, onClose }: PhotocardModalProps) {
       ctx.fillRect(0, 0, w, bodyH);
       loadSponsorAndDraw();
     };
-    bg.src = article.featuredImage || '/assets/images/hero_dhaka_metro_1795069583224.jpg';
+    const rawCover = (article.featuredImage || '').trim();
+    const isOldDefault =
+      !rawCover ||
+      rawCover.toLowerCase().includes('hero_dhaka_metro_1795069583224') ||
+      rawCover.toLowerCase().includes('bangladesh_news_banner_with_river_sunrise');
+    bg.src = isOldDefault ? '/assets/aistudio/Alamivo_Global_News_Horizon_ad7a4263.png' : rawCover;
 
     return () => {
       cancelled = true;

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#042f2e"/>
+      <stop offset="100%" stop-color="#065f46"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#ffffff" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <circle cx="823" cy="153" r="405.3" fill="url(#glow)"/>
+  <circle cx="823" cy="153" r="193" fill="none" stroke="#34d399" stroke-opacity="0.34" stroke-width="2"/>
+  <circle cx="823" cy="153" r="120" fill="none" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.5" stroke-dasharray="8 6"/>
+  <circle cx="740" cy="213" r="28" fill="#34d399" fill-opacity="0.12" stroke="#34d399" stroke-opacity="0.35" stroke-width="1.5"/><circle cx="805" cy="143" r="37" fill="#34d399" fill-opacity="0.12" stroke="#34d399" stroke-opacity="0.35" stroke-width="1.5"/><circle cx="870" cy="208" r="46" fill="#34d399" fill-opacity="0.12" stroke="#34d399" stroke-opacity="0.35" stroke-width="1.5"/><circle cx="935" cy="173" r="55" fill="#34d399" fill-opacity="0.12" stroke="#34d399" stroke-opacity="0.35" stroke-width="1.5"/><circle cx="1000" cy="247" r="64" fill="#34d399" fill-opacity="0.12" stroke="#34d399" stroke-opacity="0.35" stroke-width="1.5"/><circle cx="1065" cy="197" r="73" fill="#34d399" fill-opacity="0.12" stroke="#34d399" stroke-opacity="0.35" stroke-width="1.5"/>
+  <path d="M0 558 Q 503 483 1200 520 L 1200 675 L 0 675 Z" fill="#000000" fill-opacity="0.34"/>
+  <rect x="48" y="48" width="1104" height="579" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1.5"/>
+  <rect x="88" y="96" width="10" height="34" fill="#34d399"/>
+  <text x="112" y="122" fill="#34d399" font-family="system-ui, sans-serif" font-size="20" font-weight="800" letter-spacing="3.5">BANGLADESH</text>
+  <text x="88" y="255" fill="#ffffff" font-family="Georgia, 'Times New Roman', serif" font-size="40" font-weight="700">Metro Rail Extended Corridor</text>
+  <text x="88" y="309" fill="#ffffff" font-family="Georgia, 'Times New Roman', serif" font-size="40" font-weight="700">Completes Final Trial Run Ahead</text>
+  <text x="88" y="363" fill="#ffffff" font-family="Georgia, 'Times New Roman', serif" font-size="40" font-weight="700">of</text>
+  <line x1="88" y1="536" x2="260" y2="536" stroke="#34d399" stroke-width="3"/>
+  <text x="88" y="576" fill="#ffffff" fill-opacity="0.82" font-family="system-ui, sans-serif" font-size="18" font-weight="700" letter-spacing="3.5">ALAMIVO EDITORIAL DESK · 2026-10-17</text>
+</svg>

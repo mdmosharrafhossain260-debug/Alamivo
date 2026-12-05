@@ -19,7 +19,7 @@ import {
 import { useMemo, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { Article } from '../../types/news';
-import { formatNum, formatRelativeTime } from '../../utils/dateAndFormat';
+import { formatNum, formatRelativeTime, isBreakingItemLive } from '../../utils/dateAndFormat';
 import { AdminTab } from './adminTypes';
 
 interface AdminOverviewTabProps {
@@ -50,7 +50,7 @@ export function AdminOverviewTab({
     [allArticles],
   );
   const activeBreakingCount = useMemo(
-    () => breakingNews.filter((b) => b.isActive).length,
+    () => breakingNews.filter((b) => isBreakingItemLive(b)).length,
     [breakingNews],
   );
   const enabledAdsCount = useMemo(
@@ -150,10 +150,10 @@ export function AdminOverviewTab({
     imp > 0 ? `${((clicks / imp) * 100).toFixed(2)}%` : '0.00%';
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-2.5">
       {/* Top Single-Line Device-Based Reader Strip */}
-      <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs px-4 py-3 overflow-x-auto">
-        <div className="flex items-center justify-between gap-6 min-w-max">
+      <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs px-3 py-2 overflow-x-auto">
+        <div className="flex items-center justify-between gap-4 min-w-max">
           <div className="flex items-center gap-2 shrink-0">
             <Monitor className="w-4 h-4 text-rose-800 shrink-0" />
             <h2 className="font-serif font-bold text-sm text-stone-900 dark:text-stone-100 whitespace-nowrap">
@@ -215,42 +215,42 @@ export function AdminOverviewTab({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
         {[
           {
             label: 'Total Articles',
             value: formatNum(allArticles.length),
-            icon: <FileText className="w-4 h-4 text-rose-700" />,
+            icon: <FileText className="w-3.5 h-3.5 text-rose-700" />,
             tab: 'articles' as AdminTab,
           },
           {
             label: 'Total Views',
             value: formatNum(totalViews),
-            icon: <BarChart3 className="w-4 h-4 text-amber-600" />,
+            icon: <BarChart3 className="w-3.5 h-3.5 text-amber-600" />,
             tab: 'articles' as AdminTab,
           },
           {
             label: 'News Alerts',
             value: `${activeBreakingCount}/${breakingNews.length}`,
-            icon: <Zap className="w-4 h-4 text-red-600" />,
+            icon: <Zap className="w-3.5 h-3.5 text-red-600" />,
             tab: 'breaking' as AdminTab,
           },
           {
             label: 'Categories',
             value: formatNum(categories.length),
-            icon: <FolderTree className="w-4 h-4 text-emerald-600" />,
+            icon: <FolderTree className="w-3.5 h-3.5 text-emerald-600" />,
             tab: 'categories' as AdminTab,
           },
           {
             label: 'Active Ad Slots',
             value: `${enabledAdsCount}/${adSlots.length}`,
-            icon: <Megaphone className="w-4 h-4 text-blue-600" />,
+            icon: <Megaphone className="w-3.5 h-3.5 text-blue-600" />,
             tab: 'ads' as AdminTab,
           },
           {
             label: 'Comments',
             value: formatNum(comments.length),
-            icon: <MessageSquare className="w-4 h-4 text-purple-600" />,
+            icon: <MessageSquare className="w-3.5 h-3.5 text-purple-600" />,
             tab: 'comments' as AdminTab,
           },
         ].map((kpi) => (
@@ -258,22 +258,22 @@ export function AdminOverviewTab({
             key={kpi.label}
             type="button"
             onClick={() => setActiveTab(kpi.tab)}
-            className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-4 text-left hover:border-rose-700 transition-colors cursor-pointer space-y-2"
+            className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-2.5 text-left hover:border-rose-700 transition-colors cursor-pointer space-y-1"
           >
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-stone-500 uppercase tracking-wider">
+              <span className="text-[10px] font-bold text-stone-500 uppercase tracking-wider">
                 {kpi.label}
               </span>
               {kpi.icon}
             </div>
-            <p className="text-2xl font-bold font-serif tabular-nums">{kpi.value}</p>
+            <p className="text-xl font-bold font-serif tabular-nums leading-tight">{kpi.value}</p>
           </button>
         ))}
       </div>
 
       {/* Total Views · Ad Impressions and Clicks (Total / Today / This Week / This Month / This Year) */}
-      <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 dark:border-stone-800 pb-2.5">
+      <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-3 space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 dark:border-stone-800 pb-2">
           <div>
             <h2 className="font-serif font-bold text-base flex items-center gap-2">
               <TrendingUp className="w-4 h-4 text-amber-600" />
@@ -320,13 +320,13 @@ export function AdminOverviewTab({
             </thead>
             <tbody className="divide-y divide-stone-200 dark:divide-stone-800">
               <tr className="hover:bg-stone-50/60 dark:hover:bg-stone-800/30">
-                <td className="py-3 px-3 font-bold text-stone-800 dark:text-stone-200">
+                <td className="py-1.5 px-2.5 font-bold text-stone-800 dark:text-stone-200">
                   Story Views
                 </td>
                 {timeframes.map((tf) => (
                   <td
                     key={tf.key}
-                    className={`py-3 px-3 text-right font-serif font-bold text-sm tabular-nums ${
+                    className={`py-1.5 px-2.5 text-right font-serif font-bold text-xs tabular-nums ${
                       tf.highlight ? 'bg-rose-50/40 dark:bg-rose-950/20 text-rose-900 dark:text-rose-300' : ''
                     }`}
                   >
@@ -335,13 +335,13 @@ export function AdminOverviewTab({
                 ))}
               </tr>
               <tr className="hover:bg-stone-50/60 dark:hover:bg-stone-800/30">
-                <td className="py-3 px-3 font-bold text-stone-800 dark:text-stone-200">
+                <td className="py-1.5 px-2.5 font-bold text-stone-800 dark:text-stone-200">
                   Ad Impressions
                 </td>
                 {timeframes.map((tf) => (
                   <td
                     key={tf.key}
-                    className={`py-3 px-3 text-right font-serif font-bold text-sm tabular-nums ${
+                    className={`py-1.5 px-2.5 text-right font-serif font-bold text-xs tabular-nums ${
                       tf.highlight ? 'bg-rose-50/40 dark:bg-rose-950/20 text-rose-900 dark:text-rose-300' : ''
                     }`}
                   >
@@ -350,13 +350,13 @@ export function AdminOverviewTab({
                 ))}
               </tr>
               <tr className="hover:bg-stone-50/60 dark:hover:bg-stone-800/30">
-                <td className="py-3 px-3 font-bold text-stone-800 dark:text-stone-200">
+                <td className="py-1.5 px-2.5 font-bold text-stone-800 dark:text-stone-200">
                   Ad Clicks
                 </td>
                 {timeframes.map((tf) => (
                   <td
                     key={tf.key}
-                    className={`py-3 px-3 text-right font-serif font-bold text-sm tabular-nums ${
+                    className={`py-1.5 px-2.5 text-right font-serif font-bold text-xs tabular-nums ${
                       tf.highlight ? 'bg-rose-50/40 dark:bg-rose-950/20 text-rose-900 dark:text-rose-300' : ''
                     }`}
                   >
@@ -365,13 +365,13 @@ export function AdminOverviewTab({
                 ))}
               </tr>
               <tr className="hover:bg-stone-50/60 dark:hover:bg-stone-800/30">
-                <td className="py-3 px-3 font-bold text-stone-800 dark:text-stone-200">
+                <td className="py-1.5 px-2.5 font-bold text-stone-800 dark:text-stone-200">
                   Click-Through Rate (CTR)
                 </td>
                 {timeframes.map((tf) => (
                   <td
                     key={tf.key}
-                    className={`py-3 px-3 text-right font-bold tabular-nums text-emerald-700 dark:text-emerald-400 ${
+                    className={`py-1.5 px-2.5 text-right font-bold tabular-nums text-emerald-700 dark:text-emerald-400 ${
                       tf.highlight ? 'bg-rose-50/40 dark:bg-rose-950/20' : ''
                     }`}
                   >
@@ -385,9 +385,9 @@ export function AdminOverviewTab({
       </div>
 
       {/* Traffic Sources & Story Coverage Side by Side */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-5 space-y-4">
-          <div className="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 pb-2.5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
+        <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-3 space-y-2">
+          <div className="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 pb-2">
             <h2 className="font-serif font-bold text-base flex items-center gap-2">
               <Globe className="w-4 h-4 text-blue-600" />
               <span>Where visitors are coming from — full details</span>
@@ -449,8 +449,8 @@ export function AdminOverviewTab({
           </div>
         </div>
 
-        <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-5 space-y-4">
-          <div className="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 pb-2.5">
+        <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-3 space-y-2">
+          <div className="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 pb-2">
             <h2 className="font-serif font-bold text-base flex items-center gap-2">
               <Activity className="w-4 h-4 text-emerald-600" />
               <span>Detailed coverage of all news stories</span>
@@ -504,8 +504,8 @@ export function AdminOverviewTab({
       </div>
 
       {/* Country-Wise Visitors Breakdown */}
-      <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 dark:border-stone-800 pb-3">
+      <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-3 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 dark:border-stone-800 pb-2">
           <div>
             <h2 className="font-serif font-bold text-base flex items-center gap-2">
               <MapPin className="w-4 h-4 text-rose-800" />
@@ -537,13 +537,13 @@ export function AdminOverviewTab({
             No matching countries found.
           </p>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
             {filteredCountries.map((country, idx) => {
               const pct = Math.round(((country.count || 0) / countryTotal) * 1000) / 10;
               return (
                 <div
                   key={country.code}
-                  className="p-3 rounded border border-stone-200 dark:border-stone-800 bg-stone-50/70 dark:bg-stone-800/40 space-y-2"
+                  className="p-2 rounded border border-stone-200 dark:border-stone-800 bg-stone-50/70 dark:bg-stone-800/40 space-y-1.5"
                 >
                   <div className="flex items-center justify-between gap-2 text-xs">
                     <div className="flex items-center gap-2 min-w-0">
@@ -580,9 +580,9 @@ export function AdminOverviewTab({
         )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-5 space-y-3">
-          <div className="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 pb-2.5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5">
+        <div className="lg:col-span-7 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-3 space-y-2">
+          <div className="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 pb-2">
             <h2 className="font-serif font-bold text-base">Top Read &amp; Recent Stories</h2>
             <button
               type="button"
@@ -629,9 +629,9 @@ export function AdminOverviewTab({
           </div>
         </div>
 
-        <div className="lg:col-span-5 space-y-6">
-          <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-5 space-y-3">
-            <div className="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 pb-2">
+        <div className="lg:col-span-5 space-y-2.5">
+          <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-3 space-y-2">
+            <div className="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 pb-1.5">
               <h2 className="font-serif font-bold text-base flex items-center gap-1.5">
                 <Zap className="w-4 h-4 text-amber-500" />
                 <span>Active News Alerts</span>
@@ -667,8 +667,8 @@ export function AdminOverviewTab({
             </div>
           </div>
 
-          <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-5 space-y-3">
-            <div className="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 pb-2">
+          <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-3 space-y-2">
+            <div className="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 pb-1.5">
               <h2 className="font-serif font-bold text-base">Recent Reader Comments</h2>
               <button
                 type="button"

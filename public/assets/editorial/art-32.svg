@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1c1917"/>
+      <stop offset="100%" stop-color="#7c2d12"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#ffffff" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <circle cx="748" cy="294" r="373.8" fill="url(#glow)"/>
+  <circle cx="748" cy="294" r="178" fill="none" stroke="#f59e0b" stroke-opacity="0.34" stroke-width="2"/>
+  <circle cx="748" cy="294" r="110" fill="none" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.5" stroke-dasharray="8 6"/>
+  <rect x="760" y="457" width="26" height="63" rx="3" fill="#f59e0b" fill-opacity="0.14"/><rect x="804" y="311" width="26" height="209" rx="3" fill="#f59e0b" fill-opacity="0.22"/><rect x="848" y="402" width="26" height="118" rx="3" fill="#f59e0b" fill-opacity="0.30"/><rect x="892" y="306" width="26" height="214" rx="3" fill="#f59e0b" fill-opacity="0.14"/><rect x="936" y="426" width="26" height="94" rx="3" fill="#f59e0b" fill-opacity="0.22"/><rect x="980" y="443" width="26" height="77" rx="3" fill="#f59e0b" fill-opacity="0.30"/><rect x="1024" y="291" width="26" height="229" rx="3" fill="#f59e0b" fill-opacity="0.14"/><rect x="1068" y="415" width="26" height="105" rx="3" fill="#f59e0b" fill-opacity="0.22"/>
+  <path d="M0 554 Q 428 484 1200 520 L 1200 675 L 0 675 Z" fill="#000000" fill-opacity="0.34"/>
+  <rect x="48" y="48" width="1104" height="579" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1.5"/>
+  <rect x="88" y="96" width="10" height="34" fill="#f59e0b"/>
+  <text x="112" y="122" fill="#f59e0b" font-family="system-ui, sans-serif" font-size="20" font-weight="800" letter-spacing="3.5">NATIONAL</text>
+  <text x="88" y="255" fill="#ffffff" font-family="Georgia, 'Times New Roman', serif" font-size="40" font-weight="700">Emergency Readiness: New Fire</text>
+  <text x="88" y="309" fill="#ffffff" font-family="Georgia, 'Times New Roman', serif" font-size="40" font-weight="700">Stations and Disaster Hubs</text>
+  <text x="88" y="363" fill="#ffffff" font-family="Georgia, 'Times New Roman', serif" font-size="40" font-weight="700">Commissioned</text>
+  <line x1="88" y1="536" x2="260" y2="536" stroke="#f59e0b" stroke-width="3"/>
+  <text x="88" y="576" fill="#ffffff" fill-opacity="0.82" font-family="system-ui, sans-serif" font-size="18" font-weight="700" letter-spacing="3.5">ALAMIVO EDITORIAL DESK · 2026-10-04</text>
+</svg>

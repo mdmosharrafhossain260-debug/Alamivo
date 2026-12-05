@@ -21,7 +21,12 @@ import {
 import React, { useMemo, useState } from 'react';
 import { BatchJobStatus, DiscoveredWirePost, useApp } from '../../context/AppContext';
 import { Article, PageRoute } from '../../types/news';
-import { findDuplicateArticle, findDuplicateImageArticle } from '../../utils/dedupe';
+import {
+  areHeadlinesSimilar,
+  findDuplicateArticle,
+  findDuplicateImageArticle,
+  normalizeSourceUrlKey,
+} from '../../utils/dedupe';
 import { ExternalNewsSource, isDefaultCoverUrl, uploadMediaFromDevice } from './adminTypes';
 
 export interface EditorDraftState {
@@ -206,16 +211,18 @@ export function AdminEditorTab({
   );
 
   const mergeDiscoveredPosts = (incoming: DiscoveredWirePost[]): DiscoveredWirePost[] => {
-    const seen = new Set<string>();
-    return [...incoming]
-      .sort((a, b) => a.minutesAgo - b.minutesAgo)
-      .filter((item) => {
-        const key = `${item.title.toLowerCase().slice(0, 64)}::${item.link}`;
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
-      })
-      .slice(0, 120);
+    const seenUrls = new Set<string>();
+    const kept: DiscoveredWirePost[] = [];
+    for (const item of [...incoming].sort((a, b) => a.minutesAgo - b.minutesAgo)) {
+      const urlKey = normalizeSourceUrlKey(item.link);
+      if (urlKey && seenUrls.has(urlKey)) continue;
+      const isHeadlineDup = kept.some((existing) => areHeadlinesSimilar(item.title, existing.title));
+      if (isHeadlineDup) continue;
+      if (urlKey) seenUrls.add(urlKey);
+      kept.push(item);
+      if (kept.length >= 120) break;
+    }
+    return kept;
   };
 
   const handleDiscoverNews = async (opts: {
@@ -637,10 +644,10 @@ export function AdminEditorTab({
   };
 
   return (
-    <div className="space-y-6 text-xs">
+    <div className="space-y-3 text-xs">
       {/* Top Panel: External Website Last-30-Min News Search & Top 20 Global Outlets */}
-      <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 dark:border-stone-800 pb-3">
+      <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-3 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 dark:border-stone-800 pb-2">
           <div>
             <h2 className="font-serif font-bold text-base flex items-center gap-2">
               <Rss className="w-4 h-4 text-rose-800" />
@@ -719,7 +726,7 @@ export function AdminEditorTab({
 
         {/* Live News Wire Search Progress Panel */}
         {(discoverLoading || (scanProgress.total > 0 && scanProgress.mode === 'top20')) && (
-          <div className="p-3.5 rounded bg-amber-50/70 dark:bg-amber-950/20 border border-amber-300 dark:border-amber-800/70 space-y-2.5">
+          <div className="p-2.5 rounded bg-amber-50/70 dark:bg-amber-950/20 border border-amber-300 dark:border-amber-800/70 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 {discoverLoading ? (
@@ -823,8 +830,8 @@ export function AdminEditorTab({
 
         {/* Live Auto-Post Execution Activity & Outcome Log */}
         {(batchAutoPostState.running || batchAutoPostState.jobs.length > 0) && (
-          <div className="border-t border-stone-200 dark:border-stone-800 pt-4 space-y-3">
-            <div className="p-3.5 rounded bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700 space-y-3">
+          <div className="border-t border-stone-200 dark:border-stone-800 pt-2.5 space-y-2">
+            <div className="p-2.5 rounded bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2 min-w-0">
                   {batchAutoPostState.running ? (
@@ -930,7 +937,7 @@ export function AdminEditorTab({
 
         {/* Discovered Posts Results */}
         {discoveredWireItems.length > 0 && (
-          <div className="border-t border-stone-200 dark:border-stone-800 pt-4 space-y-3">
+          <div className="border-t border-stone-200 dark:border-stone-800 pt-2.5 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-bold text-sm">
@@ -1010,7 +1017,7 @@ export function AdminEditorTab({
                   return (
                     <div
                       key={item.id}
-                      className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-stone-900"
+                      className="p-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white dark:bg-stone-900"
                     >
                       <div className="flex items-start gap-2.5 min-w-0 flex-1">
                         <input
@@ -1089,10 +1096,10 @@ export function AdminEditorTab({
       {/* Manual / Loaded Article Composer */}
       <form
         onSubmit={handleSaveArticle}
-        className="grid grid-cols-1 lg:grid-cols-12 gap-6"
+        className="grid grid-cols-1 lg:grid-cols-12 gap-3"
       >
-        <div className="lg:col-span-8 space-y-4 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-5">
-          <div className="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 pb-3">
+        <div className="lg:col-span-8 space-y-2.5 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-3">
+          <div className="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 pb-2">
             <h2 className="font-serif font-bold text-base">
               {editorState.editingArticleId ? 'Edit Existing Article' : 'Compose New Article'}
             </h2>
@@ -1162,7 +1169,7 @@ export function AdminEditorTab({
           </div>
 
           {/* SEO Optimization Box */}
-          <div className="p-4 rounded bg-stone-50 dark:bg-stone-800/60 border border-stone-200 dark:border-stone-700 space-y-3">
+          <div className="p-3 rounded bg-stone-50 dark:bg-stone-800/60 border border-stone-200 dark:border-stone-700 space-y-2">
             <div className="flex items-center gap-1.5 font-bold text-rose-800 dark:text-amber-300">
               <Globe className="w-4 h-4" />
               <span>SEO Meta &amp; Social Ranking Settings</span>
@@ -1199,9 +1206,9 @@ export function AdminEditorTab({
           </div>
         </div>
 
-        <div className="lg:col-span-4 space-y-4">
-          <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-5 space-y-3.5">
-            <h3 className="font-serif font-bold text-sm border-b border-stone-200 dark:border-stone-800 pb-2">
+        <div className="lg:col-span-4 space-y-3">
+          <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-3 space-y-2.5">
+            <h3 className="font-serif font-bold text-sm border-b border-stone-200 dark:border-stone-800 pb-1.5">
               Publishing Controls
             </h3>
             <div className="grid grid-cols-2 gap-2.5">
@@ -1341,8 +1348,8 @@ export function AdminEditorTab({
           </div>
 
           {/* Cover Image & Device Video Attachment */}
-          <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-5 space-y-3">
-            <h3 className="font-serif font-bold text-sm border-b border-stone-200 dark:border-stone-800 pb-2">
+          <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-3 space-y-2.5">
+            <h3 className="font-serif font-bold text-sm border-b border-stone-200 dark:border-stone-800 pb-1.5">
               Original Cover Image &amp; Video Upload
             </h3>
             <div className="relative aspect-16/9 w-full rounded overflow-hidden bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 flex items-center justify-center">

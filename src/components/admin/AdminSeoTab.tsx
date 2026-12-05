@@ -53,26 +53,26 @@ export function AdminSeoTab({
   }[] = [
     {
       key: 'usaGeoTargeting',
-      title: 'US Geo-Targeting & en-US hreflang',
-      desc: 'Emits geo.region="US", content-language="en-US", and hreflang="en-US" headers.',
+      title: 'Tier-1 Geo-Targeting (US · UK · CA · AU hreflang)',
+      desc: 'Emits en-US, en-GB, en-CA, en-AU hreflang & OpenGraph locale alternates for Tier-1 CPM reach.',
       points: '+20%',
     },
     {
       key: 'googleDiscoverLargeImages',
       title: 'Google Discover High-CTR Large Images',
-      desc: 'Adds max-image-preview:large meta directive required for US Google Discover cards.',
+      desc: 'Adds max-image-preview:large and 1200x675 social OG image tags for Discover & social feeds.',
       points: '+20%',
     },
     {
       key: 'googleNewsSitemap',
       title: 'Google News 48-Hour XML Sitemap (/news-sitemap.xml)',
-      desc: 'Dynamically publishes US Google News XML tags for every fresh story.',
+      desc: 'Dynamically publishes Tier-1 Google News XML tags for every fresh story.',
       points: '+15%',
     },
     {
       key: 'rssSyndicationFeed',
       title: 'RSS 2.0 Aggregator & Flipboard/Apple News Feed (/rss.xml)',
-      desc: 'Provides instant RSS 2.0 syndication for US news aggregators and readers.',
+      desc: 'Provides instant RSS 2.0 syndication for US, UK, Canadian & Australian news aggregators.',
       points: '+15%',
     },
     {
@@ -83,14 +83,14 @@ export function AdminSeoTab({
     },
     {
       key: 'indexNowInstantPing',
-      title: 'IndexNow Instant US Indexing Ping',
-      desc: 'Notifies Bing, DuckDuckGo, and partner US search engines within seconds of publish.',
+      title: 'IndexNow Instant Tier-1 Indexing Ping',
+      desc: 'Notifies Bing, DuckDuckGo, and partner search engines within seconds of publish.',
       points: '+10%',
     },
     {
       key: 'usaEditorialTone',
-      title: 'US Audience AP-Style Rewrite Optimization',
-      desc: 'Tunes AI rewriter for American English spelling and Google Discover headline clarity.',
+      title: 'High-CPM US/UK/CA/AU Editorial Optimization',
+      desc: 'Tunes AI rewriter for Tier-1 finance, tech & policy context and social card clarity.',
       points: '+5%',
     },
   ];
@@ -98,8 +98,8 @@ export function AdminSeoTab({
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
 
   return (
-    <div className="space-y-6 text-xs">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div className="space-y-3 text-xs">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
         {/* Auto SEO Switch & Search Console Config */}
         <form
           onSubmit={async (e) => {
@@ -108,35 +108,34 @@ export function AdminSeoTab({
             await logAuditEvent(
               'UPDATE_SEO_CONFIG',
               'GSC & Auto-SEO',
-              `Auto Submit: ${settingsForm.autoSeoSubmit !== false ? 'ON' : 'OFF'}`,
+              `Auto Submit: ${settingsForm.autoSeoSubmit === true ? 'ON' : 'OFF'}`,
             );
           }}
-          className="lg:col-span-6 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-5 space-y-4"
+          className="lg:col-span-6 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-3 space-y-2.5"
         >
-          <div className="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 pb-2.5">
-            <h2 className="font-serif font-bold text-base flex items-center gap-2">
+          <div className="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 pb-2">
+            <h2 className="font-serif font-bold text-sm flex items-center gap-1.5">
               <Globe className="w-4 h-4 text-rose-800" />
               <span>Google Search Console &amp; Auto-Indexing</span>
             </h2>
             <span
               className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                settingsForm.autoSeoSubmit !== false
+                settingsForm.autoSeoSubmit === true
                   ? 'bg-emerald-700 text-white'
                   : 'bg-stone-300 text-stone-800'
               }`}
             >
-              {settingsForm.autoSeoSubmit !== false ? 'AUTO ON' : 'AUTO OFF'}
+              {settingsForm.autoSeoSubmit === true ? 'AUTO ON' : 'AUTO OFF'}
             </span>
           </div>
 
-          <div className="p-3.5 rounded bg-stone-50 dark:bg-stone-800/70 border border-stone-200 dark:border-stone-700 flex items-center justify-between gap-4">
+          <div className="p-2.5 rounded bg-stone-50 dark:bg-stone-800/70 border border-stone-200 dark:border-stone-700 flex items-center justify-between gap-3">
             <div>
-              <p className="font-bold text-sm">
+              <p className="font-bold text-xs">
                 Automatic Submission to Google News &amp; Search Console
               </p>
-              <p className="text-[11px] text-stone-500 mt-0.5">
-                When ON, every newly published story is automatically submitted to Google
-                Search Console, Google News, IndexNow, and XML Sitemaps. Turn OFF for manual-only mode.
+              <p className="text-[11px] text-stone-500 mt-0.5 leading-snug">
+                Default OFF. Turn ON and save to automatically submit every newly published story to Google News, Search Console, IndexNow &amp; XML Sitemaps.
               </p>
             </div>
             <button
@@ -144,16 +143,16 @@ export function AdminSeoTab({
               onClick={() =>
                 setSettingsForm((prev) => ({
                   ...prev,
-                  autoSeoSubmit: prev.autoSeoSubmit === false,
+                  autoSeoSubmit: prev.autoSeoSubmit !== true,
                 }))
               }
-              className={`px-4 py-2 rounded font-bold text-xs shrink-0 cursor-pointer transition-colors ${
-                settingsForm.autoSeoSubmit !== false
+              className={`px-3 py-1.5 rounded font-bold text-xs shrink-0 cursor-pointer transition-colors ${
+                settingsForm.autoSeoSubmit === true
                   ? 'bg-emerald-700 hover:bg-emerald-600 text-white'
                   : 'bg-stone-400 hover:bg-stone-500 text-white'
               }`}
             >
-              {settingsForm.autoSeoSubmit !== false ? 'ON (Active)' : 'OFF (Paused)'}
+              {settingsForm.autoSeoSubmit === true ? 'ON (Active)' : 'OFF (Paused)'}
             </button>
           </div>
 
@@ -253,9 +252,9 @@ export function AdminSeoTab({
               setSubmittingSeo(false);
             }
           }}
-          className="lg:col-span-6 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-5 space-y-4"
+          className="lg:col-span-6 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-3 space-y-2.5"
         >
-          <h2 className="font-serif font-bold text-base border-b border-stone-200 dark:border-stone-800 pb-2.5 flex items-center gap-2">
+          <h2 className="font-serif font-bold text-sm border-b border-stone-200 dark:border-stone-800 pb-2 flex items-center gap-1.5">
             <Send className="w-4 h-4 text-emerald-600" />
             <span>Manual Indexing &amp; Search Engine Submission</span>
           </h2>
@@ -340,22 +339,22 @@ export function AdminSeoTab({
       </div>
 
       {/* USA Traffic Growth & SEO Plugins Suite */}
-      <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-5 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 dark:border-stone-800 pb-3">
+      <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-3 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-stone-200 dark:border-stone-800 pb-2">
           <div>
             <h2 className="font-serif font-bold text-base flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-amber-500" />
-              <span>USA Traffic Growth &amp; SEO Plugins</span>
+              <span>Tier-1 High-CPM (USA · UK · Canada · Australia) SEO &amp; Ad Suite</span>
             </h2>
             <p className="text-[11px] text-stone-500 mt-0.5">
-              Built-in American readership &amp; Google Discover optimization suite targeting United States organic and aggregator traffic.
+              Built-in Tier-1 country targeting, Active View ad viewability, dynamic social OG cards, and ads.txt monetization readiness.
             </p>
           </div>
 
           <div className="flex items-center gap-3">
             <div className="text-right">
               <span className="block text-[10px] font-bold uppercase tracking-wider text-stone-500">
-                US Search &amp; Discover Readiness
+                Tier-1 Search &amp; CPM Readiness
               </span>
               <span className="text-lg font-serif font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
                 {readinessScore}% Ready
@@ -420,8 +419,9 @@ export function AdminSeoTab({
           <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {[
               { label: 'Main XML Sitemap', path: '/sitemap.xml' },
-              { label: 'Google News Sitemap (US 48h)', path: '/news-sitemap.xml' },
+              { label: 'Google News Sitemap (48h)', path: '/news-sitemap.xml' },
               { label: 'RSS 2.0 Aggregator Feed', path: '/rss.xml' },
+              { label: 'Programmatic Ads.txt (CPM)', path: '/ads.txt' },
               { label: 'Robots.txt Crawler Rules', path: '/robots.txt' },
             ].map((ep) => {
               const full = `${origin}${ep.path}`;
@@ -497,8 +497,8 @@ export function AdminSeoTab({
       </div>
 
       {/* Submission History */}
-      <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-5 space-y-3">
-        <h3 className="font-serif font-bold text-sm border-b border-stone-200 dark:border-stone-800 pb-2">
+      <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-3 space-y-2">
+        <h3 className="font-serif font-bold text-sm border-b border-stone-200 dark:border-stone-800 pb-1.5">
           SEO &amp; Google News Submission History ({seoSubmissions.length})
         </h3>
         <div className="divide-y divide-stone-200 dark:divide-stone-800">

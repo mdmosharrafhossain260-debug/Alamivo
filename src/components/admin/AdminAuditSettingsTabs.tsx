@@ -9,9 +9,9 @@ export function AdminAuditTab() {
   const [auditSearch, setAuditSearch] = useState('');
 
   return (
-    <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-5 space-y-4 text-xs">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 dark:border-stone-800 pb-3">
-        <h2 className="font-serif font-bold text-base flex items-center gap-2">
+    <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-3 space-y-2.5 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 dark:border-stone-800 pb-2">
+        <h2 className="font-serif font-bold text-sm flex items-center gap-1.5">
           <History className="w-4 h-4 text-rose-800" />
           <span>Newsroom Audit Log ({auditLogs.length})</span>
         </h2>
@@ -31,11 +31,11 @@ export function AdminAuditTab() {
         <table className="w-full text-left border-collapse">
           <thead className="bg-stone-50 dark:bg-stone-800 text-[10px] uppercase tracking-wider text-stone-500">
             <tr>
-              <th className="py-2.5 px-3">Timestamp</th>
-              <th className="py-2.5 px-3">Action</th>
-              <th className="py-2.5 px-3">Target</th>
-              <th className="py-2.5 px-3">Details</th>
-              <th className="py-2.5 px-3">Actor</th>
+              <th className="py-1.5 px-2">Timestamp</th>
+              <th className="py-1.5 px-2">Action</th>
+              <th className="py-1.5 px-2">Target</th>
+              <th className="py-1.5 px-2">Details</th>
+              <th className="py-1.5 px-2">Actor</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-stone-200 dark:divide-stone-800">
@@ -52,21 +52,21 @@ export function AdminAuditTab() {
               })
               .map((log) => (
                 <tr key={log.id} className="hover:bg-stone-50 dark:hover:bg-stone-800/40">
-                  <td className="py-2.5 px-3 whitespace-nowrap text-stone-500 tabular-nums">
+                  <td className="py-1.5 px-2 whitespace-nowrap text-stone-500 tabular-nums">
                     {formatDate(log.createdAt)}
                   </td>
-                  <td className="py-2.5 px-3">
-                    <span className="px-2 py-0.5 rounded bg-stone-100 dark:bg-stone-800 font-mono font-bold text-[10px]">
+                  <td className="py-1.5 px-2">
+                    <span className="px-1.5 py-0.5 rounded bg-stone-100 dark:bg-stone-800 font-mono font-bold text-[10px]">
                       {log.action}
                     </span>
                   </td>
-                  <td className="py-2.5 px-3 font-semibold max-w-xs truncate">
+                  <td className="py-1.5 px-2 font-semibold max-w-xs truncate">
                     {log.target}
                   </td>
-                  <td className="py-2.5 px-3 text-stone-500 max-w-sm truncate">
+                  <td className="py-1.5 px-2 text-stone-500 max-w-sm truncate">
                     {log.details || '—'}
                   </td>
-                  <td className="py-2.5 px-3 text-stone-500 whitespace-nowrap">
+                  <td className="py-1.5 px-2 text-stone-500 whitespace-nowrap">
                     {log.actorEmail}
                   </td>
                 </tr>
@@ -101,22 +101,22 @@ export function AdminSettingsTab({
         e.preventDefault();
         await savePortalSettings(settingsForm);
       }}
-      className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-5 space-y-5 text-xs"
+      className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-3 space-y-3 text-xs"
     >
-      <div className="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 pb-3">
-        <h2 className="font-serif font-bold text-base">
+      <div className="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 pb-2">
+        <h2 className="font-serif font-bold text-sm">
           Portal Identity, Contacts &amp; Official Social Links
         </h2>
         <button
           type="submit"
-          className="px-4 py-2 bg-rose-900 hover:bg-rose-800 text-white font-bold rounded flex items-center gap-1.5 cursor-pointer"
+          className="px-3.5 py-1.5 bg-rose-900 hover:bg-rose-800 text-white font-bold rounded flex items-center gap-1.5 cursor-pointer"
         >
           <Save className="w-3.5 h-3.5" />
           <span>Save All Settings</span>
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
         <div>
           <label className="font-bold block mb-1">Portal Name *</label>
           <input
@@ -206,7 +206,7 @@ export function AdminSettingsTab({
         </div>
       </div>
 
-      <div className="border-t border-stone-200 dark:border-stone-800 pt-4 space-y-3">
+      <div className="border-t border-stone-200 dark:border-stone-800 pt-3 space-y-2">
         <div>
           <h3 className="font-serif font-bold text-sm">
             Social Channels (USA &amp; Global Networks)
@@ -215,7 +215,7 @@ export function AdminSettingsTab({
             All configured US &amp; international social profiles appear in the portal footer and NewsMediaOrganization Schema.org graph.
           </p>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
           {(
             [
               { key: 'facebookUrl', label: 'Facebook URL', ph: 'https://facebook.com/alamivo' },

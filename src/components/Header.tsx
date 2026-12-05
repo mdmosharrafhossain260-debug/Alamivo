@@ -32,7 +32,7 @@ interface HeaderProps {
   onQuickSubscribe: () => void;
 }
 
-const HEADER_AD_FALLBACK = '/assets/images/hero_dhaka_metro_1795069583224.jpg';
+const HEADER_AD_FALLBACK = '/assets/aistudio/Alamivo_Global_News_Horizon_ad7a4263.png';
 
 export function Header({
   categories,
@@ -129,7 +129,11 @@ export function Header({
   const navLinkClass =
     'px-2 md:px-2.5 lg:px-1 xl:px-1.5 text-[14.5px] lg:text-[11.5px] xl:text-[14px] font-sans font-extrabold tracking-tight rounded-t-xs';
 
-  const headerAdImg = adImgErr ? HEADER_AD_FALLBACK : headerAd?.imageUrl || HEADER_AD_FALLBACK;
+  const rawHeaderAdImg = (headerAd?.imageUrl || '').trim();
+  const isLegacyHeaderAdImg =
+    rawHeaderAdImg.toLowerCase().includes('hero_dhaka_metro_1795069583224') ||
+    rawHeaderAdImg.toLowerCase().includes('bangladesh_news_banner_with_river_sunrise');
+  const headerAdImg = adImgErr || isLegacyHeaderAdImg ? HEADER_AD_FALLBACK : rawHeaderAdImg || HEADER_AD_FALLBACK;
   const headerAdText = headerAd?.adText || 'ALAMIVO Premier Masthead Partner Space';
 
   // Avatar-only profile display across ALL versions when signed in (no text next to profile pic)

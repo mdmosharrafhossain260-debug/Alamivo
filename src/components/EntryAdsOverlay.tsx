@@ -11,7 +11,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { AdSlot } from '../types/news';
 
-const VIDEO_POSTER_FALLBACK = '/assets/images/international_summit_1795069582862.jpg';
+const VIDEO_POSTER_FALLBACK = '/assets/aistudio/Alamivo_Global_News_Horizon_ad7a4263.png';
 
 function toEmbedUrl(raw?: string): string | null {
   if (!raw) return null;

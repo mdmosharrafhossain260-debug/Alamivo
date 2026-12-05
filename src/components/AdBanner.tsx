@@ -1,5 +1,5 @@
 import { ArrowUpRight, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { AdSlot } from '../types/news';
 
@@ -7,45 +7,87 @@ interface AdBannerProps {
   slotId: string;
   adSlots: AdSlot[];
   className?: string;
+  variant?: 'sidebar' | 'banner';
 }
 
-const DEFAULT_BANNER_IMG = '/assets/images/hero_dhaka_metro_1795069583224.jpg';
-const DEFAULT_SIDEBAR_IMG = '/assets/images/business_chattogram_port_1795069583082.jpg';
+const DEFAULT_BANNER_IMG = '/assets/aistudio/Alamivo_Global_News_Horizon_ad7a4263.png';
+const DEFAULT_SIDEBAR_IMG = '/assets/aistudio/Alamivo_Global_News_Horizon_ad7a4263.png';
 
-export function AdBanner({ slotId, adSlots, className = '' }: AdBannerProps) {
+function sanitizeAdBannerImg(raw?: string): string | null {
+  const clean = (raw || '').trim();
+  if (!clean) return null;
+  const lower = clean.toLowerCase();
+  if (
+    lower.includes('hero_dhaka_metro_1795069583224') ||
+    lower.includes('bangladesh_news_banner_with_river_sunrise')
+  ) {
+    return DEFAULT_BANNER_IMG;
+  }
+  return clean;
+}
+
+export function AdBanner({ slotId, adSlots, className = '', variant }: AdBannerProps) {
   const { settings, navigate, recordAdImpression, recordAdClick } = useApp();
   const slot = adSlots.find((s) => s.id === slotId);
   const [imgErr, setImgErr] = useState(false);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const recordedRef = useRef(false);
 
   const enabled = settings.allAdsEnabled !== false && !(slot && slot.isEnabled === false);
 
   useEffect(() => {
-    if (enabled) {
+    recordedRef.current = false;
+  }, [slotId]);
+
+  useEffect(() => {
+    if (!enabled || recordedRef.current) return;
+    const node = containerRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      recordedRef.current = true;
       recordAdImpression(slotId);
+      return;
     }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting && !recordedRef.current) {
+            recordedRef.current = true;
+            recordAdImpression(slotId);
+            observer.disconnect();
+            break;
+          }
+        }
+      },
+      { threshold: 0.4 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
   }, [enabled, slotId, recordAdImpression]);
 
   if (!enabled) return null;
 
   const isSidebar =
-    slot?.position?.includes('sidebar') ||
-    slotId.includes('SIDEBAR') ||
-    ['AD-11', 'AD-21', 'AD-22', 'AD-23'].includes(slotId);
+    variant === 'sidebar' ||
+    (variant !== 'banner' &&
+      (slot?.position?.includes('sidebar') ||
+        slotId.includes('SIDEBAR') ||
+        ['AD-11', 'AD-21', 'AD-22', 'AD-23', 'AD-31', 'AD-32'].includes(slotId)));
 
   const sizeClass = isSidebar
     ? 'max-w-[300px] w-full aspect-[300/250]'
     : 'max-w-[728px] w-full aspect-[728/90]';
 
+  const safeSlotImage = sanitizeAdBannerImg(slot?.imageUrl);
   const imgUrl = imgErr
     ? isSidebar
       ? DEFAULT_SIDEBAR_IMG
       : DEFAULT_BANNER_IMG
-    : slot?.imageUrl || (isSidebar ? DEFAULT_SIDEBAR_IMG : DEFAULT_BANNER_IMG);
+    : safeSlotImage || (isSidebar ? DEFAULT_SIDEBAR_IMG : DEFAULT_BANNER_IMG);
 
   const label = slot?.adText || 'Advertise Your Brand on ALAMIVO';
 
   return (
-    <div className={`mt-0 mb-2 ad-banner w-full flex flex-col items-center ${className}`}>
+    <div ref={containerRef} className={`mt-0 mb-2 ad-banner w-full flex flex-col items-center ${className}`}>
       <div className={`${sizeClass} overflow-hidden rounded-xs`}>
         <button
           type="button"

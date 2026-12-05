@@ -57,12 +57,15 @@ export function applyDynamicSeoAndSchema(params: {
   const currentUrl = `${origin}${window.location.pathname}${window.location.search}`;
   const siteName = settings.siteName || 'ALAMIVO';
 
+  const DEFAULT_OG_PATH = '/assets/aistudio/Alamivo_Global_News_Horizon_ad7a4263.png';
+
   let pageTitle = `${siteName} | ${settings.tagline || 'The World, Within Reach.'}`;
   let pageDesc =
     settings.siteDescription ||
-    'ALAMIVO — Independent US & global digital journalism, breaking news, analysis, and e-paper.';
+    'ALAMIVO — Independent US, UK, Canada & Australia digital journalism, breaking news, markets, technology, and e-paper.';
   let ogType = 'website';
-  let ogImage = `${origin}/assets/images/hero_dhaka_metro_1795069583224.jpg`;
+  let ogImage = `${origin}${DEFAULT_OG_PATH}`;
+  let ogImageAlt = `${siteName} — Explore Beyond the Unknown.`;
 
   const activeArticle =
     route === 'article'
@@ -73,13 +76,21 @@ export function applyDynamicSeoAndSchema(params: {
     pageTitle = activeArticle.seoTitle || `${activeArticle.title} | ${siteName}`;
     pageDesc = activeArticle.seoDescription || activeArticle.excerpt || pageDesc;
     ogType = 'article';
-    const img = activeArticle.featuredImage || '';
-    ogImage = img.startsWith('http') ? img : `${origin}${img.startsWith('/') ? '' : '/'}${img}`;
+    ogImageAlt = activeArticle.imageAlt || activeArticle.imageCaption || activeArticle.title;
+    const rawImg = (activeArticle.featuredImage || '').trim();
+    const isLegacyDefault =
+      !rawImg ||
+      rawImg.toLowerCase().includes('hero_dhaka_metro_1795069583224') ||
+      rawImg.toLowerCase().includes('bangladesh_news_banner_with_river_sunrise');
+    const resolvedImg = isLegacyDefault ? DEFAULT_OG_PATH : rawImg;
+    ogImage = resolvedImg.startsWith('http')
+      ? resolvedImg
+      : `${origin}${resolvedImg.startsWith('/') ? '' : '/'}${resolvedImg}`;
   } else if (route === 'category' && routeParam) {
     const [catSlug] = routeParam.split('::');
     const cleanCat = catSlug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
     pageTitle = `${cleanCat} News & Analysis | ${siteName}`;
-    pageDesc = `Latest US and international ${cleanCat} reporting, updates, and expert analysis on ${siteName}.`;
+    pageDesc = `Latest US, UK, Canada & Australia ${cleanCat} reporting, market insights, and analysis on ${siteName}.`;
   } else if (route === 'video') {
     pageTitle = `Video Reports & Special Coverage | ${siteName}`;
   } else if (route === 'photo-gallery') {
@@ -90,21 +101,32 @@ export function applyDynamicSeoAndSchema(params: {
 
   document.title = pageTitle;
   upsertMeta('name', 'description', pageDesc);
+  upsertMeta('property', 'og:site_name', siteName);
   upsertMeta('property', 'og:title', pageTitle);
   upsertMeta('property', 'og:description', pageDesc);
   upsertMeta('property', 'og:type', ogType);
   upsertMeta('property', 'og:url', currentUrl);
   upsertMeta('property', 'og:image', ogImage);
+  upsertMeta('property', 'og:image:width', '1200');
+  upsertMeta('property', 'og:image:height', '675');
+  upsertMeta('property', 'og:image:alt', ogImageAlt);
   upsertMeta('property', 'og:locale', 'en_US');
+  upsertMeta('name', 'twitter:card', 'summary_large_image');
+  upsertMeta('name', 'twitter:site', '@alamivo');
   upsertMeta('name', 'twitter:title', pageTitle);
   upsertMeta('name', 'twitter:description', pageDesc);
   upsertMeta('name', 'twitter:image', ogImage);
+  upsertMeta('name', 'twitter:image:alt', ogImageAlt);
 
   if (usaPlugins?.usaGeoTargeting !== false) {
     upsertMeta('name', 'geo.region', 'US');
-    upsertMeta('name', 'geo.placename', 'United States');
+    upsertMeta('name', 'geo.placename', 'United States, United Kingdom, Canada, Australia');
     upsertMeta('name', 'content-language', 'en-US');
     upsertLink('alternate', currentUrl, { hreflang: 'en-US' });
+    upsertLink('alternate', currentUrl, { hreflang: 'en-GB' });
+    upsertLink('alternate', currentUrl, { hreflang: 'en-CA' });
+    upsertLink('alternate', currentUrl, { hreflang: 'en-AU' });
+    upsertLink('alternate', currentUrl, { hreflang: 'x-default' });
   }
 
   if (usaPlugins?.googleDiscoverLargeImages !== false) {
@@ -134,8 +156,11 @@ export function applyDynamicSeoAndSchema(params: {
     '@type': 'NewsMediaOrganization',
     name: siteName,
     url: origin,
-    logo: `${origin}/favicon.svg`,
-    areaServed: 'US',
+    logo: {
+      '@type': 'ImageObject',
+      url: `${origin}/favicon.svg`,
+    },
+    areaServed: ['US', 'GB', 'CA', 'AU'],
     inLanguage: 'en-US',
     sameAs: [
       settings.facebookUrl,
@@ -169,7 +194,14 @@ export function applyDynamicSeoAndSchema(params: {
       },
       headline: activeArticle.title,
       description: pageDesc,
-      image: [ogImage],
+      image: [
+        {
+          '@type': 'ImageObject',
+          url: ogImage,
+          width: 1200,
+          height: 675,
+        },
+      ],
       datePublished: activeArticle.publishedAt,
       dateModified: activeArticle.updatedAt || activeArticle.publishedAt,
       inLanguage: 'en-US',

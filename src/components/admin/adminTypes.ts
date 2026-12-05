@@ -44,11 +44,16 @@ export interface ExternalNewsSource {
   region: string;
 }
 
-export const DEFAULT_COVER_IMAGE = '/assets/images/hero_dhaka_metro_1795069583224.jpg';
+export const DEFAULT_COVER_IMAGE = '/assets/aistudio/Alamivo_Global_News_Horizon_ad7a4263.png';
 
 export function isDefaultCoverUrl(url?: string): boolean {
   const normalized = (url || '').trim().toLowerCase().split('?')[0];
-  return !normalized || normalized === DEFAULT_COVER_IMAGE.toLowerCase();
+  return (
+    !normalized ||
+    normalized === DEFAULT_COVER_IMAGE.toLowerCase() ||
+    normalized.includes('hero_dhaka_metro_1795069583224') ||
+    normalized.includes('bangladesh_news_banner_with_river_sunrise')
+  );
 }
 
 export async function uploadMediaFromDevice(

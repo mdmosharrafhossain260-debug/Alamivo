@@ -371,7 +371,7 @@ function PortalShell() {
       return (
         <ArticleDetailPage
           article={article}
-          relatedArticles={related.slice(0, 6)}
+          relatedArticles={related.slice(0, 16)}
           adSlots={adSlots}
           onNavigate={navigate}
           onOpenNewsCardGenerator={(art) => setPhotocardArticle(art)}

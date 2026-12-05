@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 500" width="600" height="500">
+  <defs>
+    <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1c1917"/>
+      <stop offset="55%" stop-color="#4c0519"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="75%" cy="28%" r="55%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="500" fill="url(#bg1)"/>
+  <rect width="600" height="500" fill="url(#glow1)"/>
+  <g stroke="#ffffff" stroke-opacity="0.08" stroke-width="1">
+    <line x1="0" y1="100" x2="600" y2="100"/>
+    <line x1="0" y1="250" x2="600" y2="250"/>
+    <line x1="0" y1="400" x2="600" y2="400"/>
+    <line x1="150" y1="0" x2="150" y2="500"/>
+    <line x1="450" y1="0" x2="450" y2="500"/>
+  </g>
+  <rect x="40" y="42" width="170" height="28" rx="4" fill="#be123c"/>
+  <text x="54" y="61" fill="#ffffff" font-family="system-ui, sans-serif" font-size="13" font-weight="700" letter-spacing="1.2">EXECUTIVE BRIEF</text>
+  <circle cx="485" cy="145" r="78" fill="none" stroke="#fbbf24" stroke-opacity="0.35" stroke-width="2"/>
+  <circle cx="485" cy="145" r="52" fill="#f59e0b" fill-opacity="0.16" stroke="#fbbf24" stroke-width="2"/>
+  <path d="M452 158 L475 134 L495 148 L522 118" fill="none" stroke="#fde68a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="40" y="235" fill="#fef3c7" font-family="Georgia, serif" font-size="34" font-weight="700">Global Market</text>
+  <text x="40" y="278" fill="#ffffff" font-family="Georgia, serif" font-size="34" font-weight="700">Intelligence</text>
+  <text x="40" y="324" fill="#d6d3d1" font-family="system-ui, sans-serif" font-size="17">Reach high-CPM decision makers</text>
+  <text x="40" y="348" fill="#d6d3d1" font-family="system-ui, sans-serif" font-size="17">across USA, UK, Canada &amp; Australia.</text>
+</svg>
