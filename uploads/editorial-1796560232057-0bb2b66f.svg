@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1a1118"/>
+      <stop offset="100%" stop-color="#581c2c"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#ffffff" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <circle cx="771" cy="328" r="424.20000000000005" fill="url(#glow)"/>
+  <circle cx="771" cy="328" r="202" fill="none" stroke="#fbbf24" stroke-opacity="0.32" stroke-width="2"/>
+  <circle cx="771" cy="328" r="125" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1.5" stroke-dasharray="8 6"/>
+  <rect x="760" y="454" width="26" height="66" rx="3" fill="#fbbf24" fill-opacity="0.14"/><rect x="804" y="287" width="26" height="233" rx="3" fill="#fbbf24" fill-opacity="0.22"/><rect x="848" y="283" width="26" height="237" rx="3" fill="#fbbf24" fill-opacity="0.30"/><rect x="892" y="354" width="26" height="166" rx="3" fill="#fbbf24" fill-opacity="0.14"/><rect x="936" y="382" width="26" height="138" rx="3" fill="#fbbf24" fill-opacity="0.22"/><rect x="980" y="377" width="26" height="143" rx="3" fill="#fbbf24" fill-opacity="0.30"/><rect x="1024" y="417" width="26" height="103" rx="3" fill="#fbbf24" fill-opacity="0.14"/><rect x="1068" y="347" width="26" height="173" rx="3" fill="#fbbf24" fill-opacity="0.22"/>
+  <path d="M0 566 Q 431 508 1200 520 L 1200 675 L 0 675 Z" fill="#000000" fill-opacity="0.34"/>
+  <rect x="48" y="48" width="1104" height="579" fill="none" stroke="#ffffff" stroke-opacity="0.15" stroke-width="1.5"/>
+  <rect x="92" y="96" width="10" height="34" fill="#fbbf24"/>
+  <text x="116" y="122" fill="#fbbf24" font-family="system-ui, sans-serif" font-size="20" font-weight="800" letter-spacing="3.5">POLITICS</text>
+  <text x="92" y="255" fill="#ffffff" font-family="Georgia, 'Times New Roman', serif" font-size="40" font-weight="700">Major Parties Issue</text>
+  <text x="92" y="309" fill="#ffffff" font-family="Georgia, 'Times New Roman', serif" font-size="40" font-weight="700">Organizational Directives to</text>
+  <text x="92" y="363" fill="#ffffff" font-family="Georgia, 'Times New Roman', serif" font-size="40" font-weight="700">Strengthen</text>
+  <line x1="92" y1="536" x2="260" y2="536" stroke="#fbbf24" stroke-width="3"/>
+  <text x="92" y="576" fill="#ffffff" fill-opacity="0.82" font-family="system-ui, sans-serif" font-size="18" font-weight="700" letter-spacing="3.5">ALAMIVO ORIGINAL VISUAL · 2026-12-06</text>
+</svg>

@@ -1,20 +1,12 @@
-import {
-  Bell,
-  Check,
-  ChevronDown,
-  ChevronUp,
-  ExternalLink,
-  Loader2,
-  X,
-} from 'lucide-react';
+import { Bell, Check, X } from 'lucide-react';
 import { lazy, Suspense, useState } from 'react';
 import { StickyBottomBanner } from './components/AdBanner';
 import { BreakingTicker } from './components/BreakingTicker';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { HomePage } from './components/HomePage';
-import { AppProvider, BatchPostJobItem, useApp } from './context/AppContext';
-import { Article, PageRoute } from './types/news';
+import { AppProvider, useApp } from './context/AppContext';
+import { Article } from './types/news';
 
 const ArticleDetailPage = lazy(() =>
   import('./components/ArticleDetailPage').then((m) => ({ default: m.ArticleDetailPage })),
@@ -73,167 +65,6 @@ function RouteSkeletonFallback() {
   );
 }
 
-function getJobBadgeMeta(status: BatchPostJobItem['status']) {
-  switch (status) {
-    case 'posted':
-      return {
-        label: 'Posted',
-        cls: 'bg-emerald-600/20 text-emerald-300 border-emerald-500/40',
-      };
-    case 'skipped':
-      return {
-        label: 'Skipped',
-        cls: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
-      };
-    case 'failed':
-      return {
-        label: 'Dropped',
-        cls: 'bg-red-500/20 text-red-300 border-red-500/40',
-      };
-    case 'rewriting':
-      return {
-        label: 'Rewriting',
-        cls: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
-      };
-    case 'publishing':
-      return {
-        label: 'Publishing',
-        cls: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40',
-      };
-    case 'checking':
-      return {
-        label: 'Checking',
-        cls: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40',
-      };
-    default:
-      return {
-        label: 'Queued',
-        cls: 'bg-stone-700 text-stone-300 border-stone-600',
-      };
-  }
-}
-
-function FloatingAutoPostMonitor({
-  bottomOffsetClass,
-  onNavigate,
-}: {
-  bottomOffsetClass: string;
-  onNavigate: (route: PageRoute, param?: string) => void;
-}) {
-  const { batchAutoPostState, clearBatchLog } = useApp();
-  const [expanded, setExpanded] = useState(false);
-
-  if (!batchAutoPostState.running && batchAutoPostState.jobs.length === 0) {
-    return null;
-  }
-
-  return (
-    <div
-      className={`fixed ${bottomOffsetClass} left-4 z-[93] w-[calc(100vw-2rem)] max-w-md bg-stone-950/95 backdrop-blur-md text-white rounded-lg shadow-2xl border border-rose-800/80 overflow-hidden print:hidden`}
-    >
-      <div className="px-3.5 py-2.5 flex items-center justify-between gap-2 bg-rose-950/90 border-b border-rose-900/80">
-        <button
-          type="button"
-          onClick={() => setExpanded((prev) => !prev)}
-          className="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer"
-        >
-          {batchAutoPostState.running ? (
-            <Loader2 className="w-4 h-4 text-amber-400 animate-spin shrink-0" />
-          ) : (
-            <Check className="w-4 h-4 text-emerald-400 shrink-0" />
-          )}
-          <div className="min-w-0 flex-1">
-            <div className="text-xs font-bold truncate">
-              {batchAutoPostState.running
-                ? `Auto-Posting (${batchAutoPostState.completed}/${batchAutoPostState.total})`
-                : `Auto-Post Complete (${batchAutoPostState.succeeded} posted)`}
-            </div>
-            <div className="text-[11px] text-rose-200/90 leading-snug wrap-break-word">
-              {batchAutoPostState.running
-                ? batchAutoPostState.currentTitle || 'Processing story...'
-                : `${batchAutoPostState.succeeded} posted · ${batchAutoPostState.skipped} skipped · ${batchAutoPostState.failed} dropped`}
-            </div>
-          </div>
-          {expanded ? (
-            <ChevronDown className="w-4 h-4 text-rose-200 shrink-0" />
-          ) : (
-            <ChevronUp className="w-4 h-4 text-rose-200 shrink-0" />
-          )}
-        </button>
-
-        {!batchAutoPostState.running && (
-          <button
-            type="button"
-            onClick={clearBatchLog}
-            className="p-1 rounded text-rose-200 hover:text-white hover:bg-rose-900 transition-colors cursor-pointer shrink-0"
-            title="Clear auto-post log"
-            aria-label="Clear auto-post log"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        )}
-      </div>
-
-      {expanded && (
-        <div className="max-h-72 overflow-y-auto divide-y divide-stone-800/80 p-2 space-y-1">
-          <div className="flex flex-wrap items-center justify-between gap-2 px-1.5 pb-1.5 text-[11px] text-stone-300">
-            <span>
-              <strong className="text-emerald-400">{batchAutoPostState.succeeded}</strong> Posted
-              {' · '}
-              <strong className="text-amber-300">{batchAutoPostState.skipped}</strong> Skipped
-              {' · '}
-              <strong className="text-red-400">{batchAutoPostState.failed}</strong> Dropped
-            </span>
-            {!batchAutoPostState.running && (
-              <button
-                type="button"
-                onClick={clearBatchLog}
-                className="text-[11px] font-semibold text-rose-300 hover:text-white underline cursor-pointer"
-              >
-                Clear Log
-              </button>
-            )}
-          </div>
-
-          {batchAutoPostState.jobs.map((job) => {
-            const badge = getJobBadgeMeta(job.status);
-            return (
-              <div key={job.id} className="py-2 px-1.5 space-y-1">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-semibold text-stone-100 leading-snug wrap-break-word">
-                      {job.publishedTitle || job.title}
-                    </p>
-                    <p className="text-[10px] text-stone-400">
-                      {job.sourceName} · {job.reason}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <span
-                      className={`px-1.5 py-0.5 text-[10px] font-bold rounded border ${badge.cls}`}
-                    >
-                      {badge.label}
-                    </span>
-                    {job.status === 'posted' && job.publishedSlug && (
-                      <button
-                        type="button"
-                        onClick={() => onNavigate('article', job.publishedSlug)}
-                        className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-stone-800 hover:bg-stone-700 text-[10px] font-semibold text-stone-200 cursor-pointer"
-                        title="Open published story"
-                      >
-                        View <ExternalLink className="w-2.5 h-2.5" />
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
-}
 
 function PortalShell() {
   const {
@@ -314,7 +145,6 @@ function PortalShell() {
             onOpenNewsCardGenerator={(art) => setPhotocardArticle(art)}
           />
         </Suspense>
-        <FloatingAutoPostMonitor bottomOffsetClass="bottom-6" onNavigate={navigate} />
         {toastMessage && (
           <div className="fixed bottom-6 right-4 z-[92] bg-stone-900 dark:bg-stone-800 text-white px-3.5 py-2 rounded shadow-xl border border-stone-700 flex items-center gap-2 text-xs font-semibold">
             <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
@@ -506,8 +336,6 @@ function PortalShell() {
           />
         </>
       )}
-
-      <FloatingAutoPostMonitor bottomOffsetClass="bottom-16" onNavigate={navigate} />
 
       {route !== 'epaper' && (
         <Suspense fallback={null}>

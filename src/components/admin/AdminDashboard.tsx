@@ -19,6 +19,7 @@ import {
   Plus,
   Settings,
   Sparkles,
+  TrendingUp,
   Users,
   X,
   Zap,
@@ -38,6 +39,7 @@ import { AdminCategoriesTab } from './AdminCategoriesTab';
 import { AdminCommentsTab } from './AdminCommentsTab';
 import { AdminEditorTab, EditorDraftState } from './AdminEditorTab';
 import { AdminEpaperTab, AdminMediaTab, AdminPhotocardTab } from './AdminMediaTabs';
+import { AdminMarketingTab } from './AdminMarketingTab';
 import { AdminOverviewTab } from './AdminOverviewTab';
 import { AdminReportersTab } from './AdminReportersTab';
 import { AdminSectionsTab } from './AdminSectionsTab';
@@ -373,6 +375,12 @@ export function AdminDashboard({
       badge: settings.autoSeoSubmit === true ? 'AUTO' : 'MAN',
     },
     {
+      id: 'marketing',
+      label: 'Marketing & Traffic',
+      icon: <TrendingUp className="w-4 h-4" />,
+      badge: 'US/UK',
+    },
+    {
       id: 'audit',
       label: 'Audit Log',
       icon: <History className="w-4 h-4" />,
@@ -651,6 +659,8 @@ export function AdminDashboard({
           {activeTab === 'seo' && (
             <AdminSeoTab settingsForm={settingsForm} setSettingsForm={setSettingsForm} />
           )}
+
+          {activeTab === 'marketing' && <AdminMarketingTab onNavigate={onNavigate} />}
 
           {activeTab === 'audit' && <AdminAuditTab />}
 

@@ -6,12 +6,14 @@ import {
   Film,
   Globe,
   Loader2,
+  Power,
   RefreshCw,
   Rss,
   Save,
   Search,
   Send,
   Sparkles,
+  Timer,
   Trash2,
   Upload,
   Video,
@@ -22,10 +24,8 @@ import React, { useMemo, useState } from 'react';
 import { BatchJobStatus, DiscoveredWirePost, useApp } from '../../context/AppContext';
 import { Article, PageRoute } from '../../types/news';
 import {
-  areHeadlinesSimilar,
   findDuplicateArticle,
   findDuplicateImageArticle,
-  normalizeSourceUrlKey,
 } from '../../utils/dedupe';
 import { ExternalNewsSource, isDefaultCoverUrl, uploadMediaFromDevice } from './adminTypes';
 
@@ -54,6 +54,8 @@ export interface EditorDraftState {
   isTrendingFlag: boolean;
   isPinnedFlag: boolean;
   addToBreakingTicker: boolean;
+  sourceUrl?: string;
+  sourceImageUrl?: string;
 }
 
 interface AdminEditorTabProps {
@@ -124,30 +126,23 @@ export function AdminEditorTab({
     batchAutoPostState,
     startBackgroundBatchPost,
     clearBatchLog,
+    autoNewsSearchEnabled,
+    toggleAutoNewsSearch,
+    autoSearchCountdownSec,
+    autoSearchProgress,
+    runTop100DiscoveryCycle,
     showToast,
   } = useApp();
 
   const [discoverUrl, setDiscoverUrl] = useState('');
-  const [discoverLoading, setDiscoverLoading] = useState(false);
-  const [scanProgress, setScanProgress] = useState<{
-    active: boolean;
-    mode: 'top20' | 'single' | 'url' | null;
-    total: number;
-    completed: number;
-    activeNames: string[];
-    foundTotal: number;
-    within30Count: number;
-    sourceStates: Record<string, { status: 'queued' | 'scanning' | 'done' | 'error'; count: number }>;
-  }>({
-    active: false,
-    mode: null,
-    total: 0,
-    completed: 0,
-    activeNames: [],
-    foundTotal: 0,
-    within30Count: 0,
-    sourceStates: {},
-  });
+  const [singleDiscoverLoading, setSingleDiscoverLoading] = useState(false);
+  const [singleScanTargetName, setSingleScanTargetName] = useState('');
+  const [singleSourceStates, setSingleSourceStates] = useState<
+    Record<string, { status: 'queued' | 'scanning' | 'done' | 'error'; count: number }>
+  >({});
+  const [sourceQuery, setSourceQuery] = useState('');
+  const [sourceRegionFilter, setSourceRegionFilter] = useState<string>('ALL');
+  const [togglingAutoSearch, setTogglingAutoSearch] = useState(false);
   const [showOnly30Min, setShowOnly30Min] = useState(true);
   const [selectedDiscoveredIds, setSelectedDiscoveredIds] = useState<string[]>([]);
   const [rewritingItemId, setRewritingItemId] = useState<string | null>(null);
@@ -156,6 +151,36 @@ export function AdminEditorTab({
   const [generatingImage, setGeneratingImage] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [uploadingVideo, setUploadingVideo] = useState(false);
+
+  const discoverLoading = singleDiscoverLoading || autoSearchProgress.active;
+
+  const formattedCountdown = useMemo(() => {
+    const secs = Math.max(0, Math.floor(autoSearchCountdownSec || 0));
+    const mm = String(Math.floor(secs / 60)).padStart(2, '0');
+    const ss = String(secs % 60).padStart(2, '0');
+    return `${mm}:${ss}`;
+  }, [autoSearchCountdownSec]);
+
+  const filteredTopSources = useMemo(() => {
+    const q = sourceQuery.trim().toLowerCase();
+    return topSources.filter((src) => {
+      if (sourceRegionFilter !== 'ALL') {
+        if (sourceRegionFilter === 'US_GOV_POL' && !src.region.includes('Politics')) return false;
+        else if (sourceRegionFilter === 'US_BIZ' && !src.region.includes('Business')) return false;
+        else if (sourceRegionFilter === 'US_TECH' && !src.region.includes('Tech') && !src.region.includes('Science')) return false;
+        else if (sourceRegionFilter === 'US_METRO' && !src.region.includes('Metro')) return false;
+        else if (sourceRegionFilter === 'US_NAT' && !src.region.includes('National') && !src.region.includes('Wire')) return false;
+        else if (sourceRegionFilter === 'US_SPORTS_ENT' && !src.region.includes('Sports') && !src.region.includes('Entertainment') && !src.region.includes('Culture')) return false;
+        else if (sourceRegionFilter === 'INTL' && !src.region.includes('UK') && !src.region.includes('Canada') && !src.region.includes('Australia') && !src.region.includes('Global')) return false;
+      }
+      if (!q) return true;
+      return (
+        src.name.toLowerCase().includes(q) ||
+        src.domain.toLowerCase().includes(q) ||
+        src.region.toLowerCase().includes(q)
+      );
+    });
+  }, [topSources, sourceQuery, sourceRegionFilter]);
 
   const requestOriginalImageForDraft = async (headlineText: string, categoryName: string) => {
     setGeneratingImage(true);
@@ -166,6 +191,9 @@ export function AdminEditorTab({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           headline: headlineText || 'Global Breaking News Briefing',
+          summary: editorState.excerpt || undefined,
+          sourceUrl: editorState.sourceUrl || undefined,
+          sourceImageUrl: editorState.sourceImageUrl || undefined,
           categoryName,
           usedImageUrls,
         }),
@@ -180,19 +208,23 @@ export function AdminEditorTab({
         showToast(json.error || 'Could not generate original cover image');
         return null;
       }
+      const isPhotoVisual =
+        json.imageSource === 'ai' || json.imageSource === 'source-matched';
       setEditorState((p) => ({
         ...p,
         featuredImage: json.generatedImageUrl!,
         featuredImageHash: json.generatedImageHash,
         imageAlt: p.imageAlt || headlineText || p.title,
-        imagePhotographer:
-          json.imageSource === 'ai' ? 'ALAMIVO Visual Desk' : 'ALAMIVO Editorial Graphics',
+        imagePhotographer: isPhotoVisual
+          ? 'ALAMIVO Visual Desk'
+          : 'ALAMIVO Editorial Graphics',
       }));
       return {
         url: json.generatedImageUrl,
         hash: json.generatedImageHash,
-        photographer:
-          json.imageSource === 'ai' ? 'ALAMIVO Visual Desk' : 'ALAMIVO Editorial Graphics',
+        photographer: isPhotoVisual
+          ? 'ALAMIVO Visual Desk'
+          : 'ALAMIVO Editorial Graphics',
       };
     } catch {
       showToast('Failed to generate original cover image');
@@ -210,138 +242,31 @@ export function AdminEditorTab({
     [discoveredWireItems, showOnly30Min],
   );
 
-  const mergeDiscoveredPosts = (incoming: DiscoveredWirePost[]): DiscoveredWirePost[] => {
-    const seenUrls = new Set<string>();
-    const kept: DiscoveredWirePost[] = [];
-    for (const item of [...incoming].sort((a, b) => a.minutesAgo - b.minutesAgo)) {
-      const urlKey = normalizeSourceUrlKey(item.link);
-      if (urlKey && seenUrls.has(urlKey)) continue;
-      const isHeadlineDup = kept.some((existing) => areHeadlinesSimilar(item.title, existing.title));
-      if (isHeadlineDup) continue;
-      if (urlKey) seenUrls.add(urlKey);
-      kept.push(item);
-      if (kept.length >= 120) break;
-    }
-    return kept;
-  };
-
   const handleDiscoverNews = async (opts: {
     url?: string;
     sourceIds?: string[];
-    scanAllTop20?: boolean;
+    scanAllTop100?: boolean;
   }) => {
-    setDiscoverLoading(true);
     setSelectedDiscoveredIds([]);
 
-    if (opts.scanAllTop20 && topSources.length > 0) {
-      const initialStates: Record<string, { status: 'queued' | 'scanning' | 'done' | 'error'; count: number }> = {};
-      for (const s of topSources) {
-        initialStates[s.id] = { status: 'queued', count: 0 };
-      }
-      setDiscoveredWireItems([]);
-      setScanProgress({
-        active: true,
-        mode: 'top20',
-        total: topSources.length,
-        completed: 0,
-        activeNames: [],
-        foundTotal: 0,
-        within30Count: 0,
-        sourceStates: initialStates,
-      });
-
-      let accumulated: DiscoveredWirePost[] = [];
-      let completedCount = 0;
-      const batchSize = 4;
-
-      try {
-        for (let i = 0; i < topSources.length; i += batchSize) {
-          const batch = topSources.slice(i, i + batchSize);
-          const batchIds = batch.map((b) => b.id);
-          const batchNames = batch.map((b) => b.name);
-
-          setScanProgress((prev) => {
-            const nextStates = { ...prev.sourceStates };
-            for (const id of batchIds) {
-              nextStates[id] = { status: 'scanning', count: 0 };
-            }
-            return {
-              ...prev,
-              activeNames: batchNames,
-              sourceStates: nextStates,
-            };
-          });
-
-          const batchResults = await Promise.all(
-            batch.map(async (src) => {
-              try {
-                const res = await fetch('/api/news/discover', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ sourceIds: [src.id], windowMinutes: 30 }),
-                });
-                const json = await res.json();
-                if (!res.ok) {
-                  return { id: src.id, ok: false, items: [] as DiscoveredWirePost[] };
-                }
-                const items: DiscoveredWirePost[] = Array.isArray(json.items) ? json.items : [];
-                return { id: src.id, ok: true, items };
-              } catch {
-                return { id: src.id, ok: false, items: [] as DiscoveredWirePost[] };
-              }
-            }),
-          );
-
-          for (const result of batchResults) {
-            accumulated = mergeDiscoveredPosts([...accumulated, ...result.items]);
-          }
-          completedCount += batch.length;
-          const within30Total = accumulated.filter((item) => item.within30Minutes).length;
-          setDiscoveredWireItems(accumulated);
-
-          setScanProgress((prev) => {
-            const nextStates = { ...prev.sourceStates };
-            for (const result of batchResults) {
-              nextStates[result.id] = {
-                status: result.ok ? 'done' : 'error',
-                count: result.items.length,
-              };
-            }
-            return {
-              ...prev,
-              completed: completedCount,
-              foundTotal: accumulated.length,
-              within30Count: within30Total,
-              sourceStates: nextStates,
-            };
-          });
-        }
-
-        const finalWithin30 = accumulated.filter((item) => item.within30Minutes).length;
-        showToast(
-          `Scanned all ${topSources.length} outlets: fetched ${accumulated.length} posts (${finalWithin30} within last 30 min)`,
-        );
-      } finally {
-        setScanProgress((prev) => ({ ...prev, active: false, activeNames: [] }));
-        setDiscoverLoading(false);
-      }
+    if (opts.scanAllTop100) {
+      await runTop100DiscoveryCycle({ autoPostAfter: autoNewsSearchEnabled });
       return;
     }
 
-    const singleSource = opts.sourceIds?.length === 1
-      ? topSources.find((s) => s.id === opts.sourceIds![0])
-      : undefined;
+    const singleSource =
+      opts.sourceIds?.length === 1
+        ? topSources.find((s) => s.id === opts.sourceIds![0])
+        : undefined;
 
-    setScanProgress({
-      active: true,
-      mode: singleSource ? 'single' : 'url',
-      total: 1,
-      completed: 0,
-      activeNames: [singleSource ? singleSource.name : opts.url || 'Website URL'],
-      foundTotal: 0,
-      within30Count: 0,
-      sourceStates: singleSource ? { [singleSource.id]: { status: 'scanning', count: 0 } } : {},
-    });
+    setSingleDiscoverLoading(true);
+    setSingleScanTargetName(singleSource ? singleSource.name : opts.url || 'Website URL');
+    if (singleSource) {
+      setSingleSourceStates((prev) => ({
+        ...prev,
+        [singleSource.id]: { status: 'scanning', count: 0 },
+      }));
+    }
 
     try {
       const res = await fetch('/api/news/discover', {
@@ -351,31 +276,35 @@ export function AdminEditorTab({
       });
       const json = await res.json();
       if (!res.ok) {
+        if (singleSource) {
+          setSingleSourceStates((prev) => ({
+            ...prev,
+            [singleSource.id]: { status: 'error', count: 0 },
+          }));
+        }
         showToast(json.error || 'Failed to fetch news from source');
         return;
       }
       const items: DiscoveredWirePost[] = Array.isArray(json.items) ? json.items : [];
       const within30 = Number(json.within30MinCount || items.filter((i) => i.within30Minutes).length);
       setDiscoveredWireItems(items);
-      setScanProgress((prev) => ({
-        ...prev,
-        active: false,
-        completed: 1,
-        activeNames: [],
-        foundTotal: items.length,
-        within30Count: within30,
-        sourceStates: singleSource
-          ? { [singleSource.id]: { status: 'done', count: items.length } }
-          : {},
-      }));
-      showToast(
-        `Fetched ${items.length} posts (${within30} published within last 30 min)`,
-      );
+      if (singleSource) {
+        setSingleSourceStates((prev) => ({
+          ...prev,
+          [singleSource.id]: { status: 'done', count: items.length },
+        }));
+      }
+      showToast(`Fetched ${items.length} posts (${within30} published within last 30 min)`);
     } catch {
+      if (singleSource) {
+        setSingleSourceStates((prev) => ({
+          ...prev,
+          [singleSource.id]: { status: 'error', count: 0 },
+        }));
+      }
       showToast('Could not reach external news crawler');
     } finally {
-      setScanProgress((prev) => ({ ...prev, active: false, activeNames: [] }));
-      setDiscoverLoading(false);
+      setSingleDiscoverLoading(false);
     }
   };
 
@@ -401,6 +330,7 @@ export function AdminEditorTab({
           title: item.title,
           summary: item.summary,
           sourceUrl: item.link,
+          sourceImageUrl: item.imageUrl,
           sourceName: item.sourceName,
           categoryName: categories.find((c) => c.id === editorState.categoryId)?.name || 'International',
           generateImage: true,
@@ -452,11 +382,15 @@ export function AdminEditorTab({
           imageAlt: rw.headline,
           imageCaption: `${rw.headline} — ALAMIVO Desk`,
           imagePhotographer:
-            json.imageSource === 'ai' ? 'ALAMIVO Visual Desk' : 'ALAMIVO Editorial Graphics',
+            json.imageSource === 'ai' || json.imageSource === 'source-matched'
+              ? 'ALAMIVO Visual Desk'
+              : 'ALAMIVO Editorial Graphics',
+          sourceUrl: item.link,
+          sourceImageUrl: item.imageUrl,
         }));
         showToast(
-          json.imageSource === 'ai'
-            ? 'Rewritten SEO article & original image loaded into editor'
+          json.imageSource === 'ai' || json.imageSource === 'source-matched'
+            ? 'Rewritten SEO article & source-matched image loaded into editor'
             : 'Rewritten SEO article & unique editorial image loaded into editor',
         );
         return true;
@@ -480,7 +414,9 @@ export function AdminEditorTab({
         imageAlt: rw.headline,
         imageCaption: `${rw.headline} — ALAMIVO`,
         imagePhotographer:
-          json.imageSource === 'ai' ? 'ALAMIVO Visual Desk' : 'ALAMIVO Editorial Graphics',
+          json.imageSource === 'ai' || json.imageSource === 'source-matched'
+            ? 'ALAMIVO Visual Desk'
+            : 'ALAMIVO Editorial Graphics',
         status: 'published',
         isBreaking: false,
         isFeatured: true,
@@ -645,27 +581,68 @@ export function AdminEditorTab({
 
   return (
     <div className="space-y-3 text-xs">
-      {/* Top Panel: External Website Last-30-Min News Search & Top 20 Global Outlets */}
+      {/* Top Panel: External Website Last-30-Min News Search & Top 100 USA-Focused Portals */}
       <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xs p-3 space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 dark:border-stone-800 pb-2">
-          <div>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 dark:border-stone-800 pb-2.5">
+          <div className="min-w-0">
             <h2 className="font-serif font-bold text-base flex items-center gap-2">
               <Rss className="w-4 h-4 text-rose-800" />
-              <span>Global News Wire Search (Last 30 Minutes) &amp; AI SEO Rewrite</span>
+              <span>Global News Wire Search (Top {topSources.length || 100} Portals) &amp; Auto-Post</span>
             </h2>
             <p className="text-[11px] text-stone-500 mt-0.5">
-              Enter any news website URL or pick from the Top 20 international news portals below
-              to pull breaking stories and auto-rewrite 100% copyright-free US SEO articles &amp; original unique images.
+              Toggle Automatic Search ON to scan USA &amp; global outlets every 30 minutes, display fresh posts below,
+              and auto-publish unique US SEO articles with original images.
             </p>
           </div>
-          <span className="inline-flex items-center gap-1.5 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 px-3 py-1.5 rounded border border-emerald-200 dark:border-emerald-800 font-semibold">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Original Image Auto-Generated per Story</span>
-          </span>
+
+          {/* Admin Automatic Search ON/OFF Control + 30-Min Countdown */}
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <div
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border text-[11px] font-bold tabular-nums ${
+                autoNewsSearchEnabled
+                  ? autoSearchProgress.active
+                    ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-300'
+                    : 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'
+                  : 'bg-stone-100 dark:bg-stone-800 border-stone-300 dark:border-stone-700 text-stone-600 dark:text-stone-400'
+              }`}
+            >
+              <Timer className="w-3.5 h-3.5" />
+              <span>
+                {!autoNewsSearchEnabled
+                  ? 'Next Auto Search: OFF'
+                  : autoSearchProgress.active
+                    ? `Scanning ${autoSearchProgress.completed}/${autoSearchProgress.total}...`
+                    : `Next Auto Search in ${formattedCountdown}`}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              disabled={togglingAutoSearch}
+              onClick={async () => {
+                setTogglingAutoSearch(true);
+                try {
+                  await toggleAutoNewsSearch(!autoNewsSearchEnabled);
+                } finally {
+                  setTogglingAutoSearch(false);
+                }
+              }}
+              className={`px-3 py-1.5 rounded font-bold text-[11px] flex items-center gap-1.5 transition-colors cursor-pointer ${
+                autoNewsSearchEnabled
+                  ? 'bg-emerald-700 hover:bg-emerald-600 text-white shadow-xs'
+                  : 'bg-stone-800 hover:bg-stone-700 text-stone-200'
+              }`}
+            >
+              <Power className="w-3.5 h-3.5" />
+              <span>
+                {autoNewsSearchEnabled ? 'Auto Search: ON (30m Loop)' : 'Auto Search: OFF'}
+              </span>
+            </button>
+          </div>
         </div>
 
         {/* URL Search Bar */}
-        <div className="flex flex-col sm:flex-row gap-2.5">
+        <div className="flex flex-col sm:flex-row gap-2">
           <div className="relative flex-1">
             <Globe className="w-4 h-4 text-stone-400 absolute left-3 top-2.5" />
             <input
@@ -680,7 +657,7 @@ export function AdminEditorTab({
                   }
                 }
               }}
-              placeholder="Paste any news website link (e.g. https://www.bbc.com/news or reuters.com)..."
+              placeholder="Paste any news website link (e.g. https://www.nytimes.com or cnbc.com)..."
               className="w-full pl-9 pr-3 py-2 bg-stone-50 dark:bg-stone-800 border border-stone-300 dark:border-stone-700 rounded"
             />
           </div>
@@ -690,42 +667,38 @@ export function AdminEditorTab({
             onClick={() => {
               void handleDiscoverNews({ url: discoverUrl.trim() });
             }}
-            className="px-4 py-2 bg-rose-900 hover:bg-rose-800 disabled:opacity-50 text-white font-bold rounded flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+            className="px-3.5 py-2 bg-rose-900 hover:bg-rose-800 disabled:opacity-50 text-white font-bold rounded flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
           >
-            {discoverLoading && scanProgress.mode === 'url' ? (
+            {singleDiscoverLoading ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
             ) : (
               <Search className="w-3.5 h-3.5" />
             )}
-            <span>
-              {discoverLoading && scanProgress.mode === 'url'
-                ? 'Scanning Website...'
-                : 'Fetch Last 30 Min Posts'}
-            </span>
+            <span>{singleDiscoverLoading ? 'Scanning...' : 'Fetch Last 30m URL'}</span>
           </button>
           <button
             type="button"
             disabled={discoverLoading}
             onClick={() => {
-              void handleDiscoverNews({ scanAllTop20: true });
+              void handleDiscoverNews({ scanAllTop100: true });
             }}
-            className="px-4 py-2 bg-stone-900 dark:bg-amber-600 hover:opacity-90 disabled:opacity-70 text-white font-bold rounded flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+            className="px-3.5 py-2 bg-stone-900 dark:bg-amber-600 hover:opacity-90 disabled:opacity-70 text-white font-bold rounded flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
           >
-            {discoverLoading && scanProgress.mode === 'top20' ? (
+            {autoSearchProgress.active ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
             ) : (
               <Sparkles className="w-3.5 h-3.5" />
             )}
             <span>
-              {discoverLoading && scanProgress.mode === 'top20'
-                ? `Searching Top 20 (${scanProgress.completed}/${scanProgress.total})...`
-                : 'Search All Top 20'}
+              {autoSearchProgress.active
+                ? `Searching Top ${autoSearchProgress.total} (${autoSearchProgress.completed}/${autoSearchProgress.total})...`
+                : `Search All Top ${topSources.length || 100}`}
             </span>
           </button>
         </div>
 
         {/* Live News Wire Search Progress Panel */}
-        {(discoverLoading || (scanProgress.total > 0 && scanProgress.mode === 'top20')) && (
+        {(singleDiscoverLoading || autoSearchProgress.active || autoSearchProgress.total > 0) && (
           <div className="p-2.5 rounded bg-amber-50/70 dark:bg-amber-950/20 border border-amber-300 dark:border-amber-800/70 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
@@ -735,55 +708,88 @@ export function AdminEditorTab({
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                 )}
                 <span className="font-serif font-bold text-xs sm:text-sm text-stone-900 dark:text-stone-100">
-                  {discoverLoading
-                    ? scanProgress.mode === 'top20'
-                      ? `Live Scanning Top 20 Outlets (${scanProgress.completed}/${scanProgress.total} completed)`
-                      : `Fetching latest articles from ${scanProgress.activeNames[0] || 'source'}...`
-                    : `Top 20 Scan Finished (${scanProgress.completed}/${scanProgress.total} outlets scanned)`}
+                  {singleDiscoverLoading
+                    ? `Fetching latest stories from ${singleScanTargetName}...`
+                    : autoSearchProgress.active
+                      ? `Live Scanning Top ${autoSearchProgress.total} Portals (${autoSearchProgress.completed}/${autoSearchProgress.total})`
+                      : `Top ${autoSearchProgress.total} Scan Complete (${autoSearchProgress.completed}/${autoSearchProgress.total} checked)`}
                 </span>
               </div>
               <div className="flex items-center gap-2 text-[11px] font-bold tabular-nums">
                 <span className="px-2 py-0.5 rounded bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-stone-800 dark:text-stone-200">
-                  Found: {scanProgress.foundTotal}
+                  Found: {autoSearchProgress.foundTotal || discoveredWireItems.length}
                 </span>
                 <span className="px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300">
-                  Last 30m: {scanProgress.within30Count}
+                  Last 30m: {autoSearchProgress.within30Count || discoveredWireItems.filter((i) => i.within30Minutes).length}
                 </span>
               </div>
             </div>
 
-            {scanProgress.total > 1 && (
+            {autoSearchProgress.total > 1 && (
               <div className="w-full h-2 bg-stone-200 dark:bg-stone-800 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-gradient-to-r from-rose-700 via-amber-500 to-emerald-600 transition-all duration-300"
                   style={{
-                    width: `${Math.round((scanProgress.completed / Math.max(1, scanProgress.total)) * 100)}%`,
+                    width: `${Math.round((autoSearchProgress.completed / Math.max(1, autoSearchProgress.total)) * 100)}%`,
                   }}
                 />
               </div>
             )}
 
-            {discoverLoading && scanProgress.activeNames.length > 0 && (
-              <p className="text-[11px] text-stone-700 dark:text-stone-300 font-medium">
-                Currently checking:{' '}
+            {autoSearchProgress.active && autoSearchProgress.activeNames.length > 0 && (
+              <p className="text-[11px] text-stone-700 dark:text-stone-300 font-medium truncate">
+                Currently scanning:{' '}
                 <strong className="text-rose-800 dark:text-amber-300">
-                  {scanProgress.activeNames.join(', ')}
+                  {autoSearchProgress.activeNames.join(', ')}
                 </strong>
               </p>
             )}
           </div>
         )}
 
-        {/* Top 20 International News Websites List */}
+        {/* Top 100 USA-Followed News Portals Registry */}
         <div className="space-y-2">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
-              Top 20 International News Websites (Click any outlet to fetch posts)
+              Top {topSources.length || 100} USA &amp; Global News Portals (Showing {filteredTopSources.length})
             </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <input
+                type="text"
+                value={sourceQuery}
+                onChange={(e) => setSourceQuery(e.target.value)}
+                placeholder="Filter outlet..."
+                className="px-2 py-1 text-[11px] bg-stone-50 dark:bg-stone-800 border border-stone-300 dark:border-stone-700 rounded w-36"
+              />
+              {[
+                { id: 'ALL', label: 'All' },
+                { id: 'US_NAT', label: 'US National' },
+                { id: 'US_BIZ', label: 'US Business' },
+                { id: 'US_GOV_POL', label: 'US Politics' },
+                { id: 'US_TECH', label: 'Tech & Sci' },
+                { id: 'US_METRO', label: 'US Metro' },
+                { id: 'US_SPORTS_ENT', label: 'Sports/Ent' },
+                { id: 'INTL', label: 'UK/CA/Global' },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setSourceRegionFilter(tab.id)}
+                  className={`px-2 py-1 rounded text-[10px] font-bold cursor-pointer border ${
+                    sourceRegionFilter === tab.id
+                      ? 'bg-rose-900 text-white border-rose-900'
+                      : 'bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-700 hover:border-rose-600'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2">
-            {topSources.map((src) => {
-              const st = scanProgress.sourceStates[src.id];
+
+          <div className="max-h-56 overflow-y-auto pr-1 grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-1.5">
+            {filteredTopSources.map((src) => {
+              const st = singleSourceStates[src.id] || autoSearchProgress.sourceStates[src.id];
               const isScanning = st?.status === 'scanning';
               const isDone = st?.status === 'done';
               return (
@@ -794,7 +800,7 @@ export function AdminEditorTab({
                   onClick={() => {
                     void handleDiscoverNews({ sourceIds: [src.id] });
                   }}
-                  className={`p-2 rounded border text-left transition-colors cursor-pointer ${
+                  className={`p-1.5 rounded border text-left transition-colors cursor-pointer ${
                     isScanning
                       ? 'border-amber-500 bg-amber-50 dark:bg-amber-950/30 ring-1 ring-amber-400'
                       : isDone && st.count > 0
@@ -821,7 +827,7 @@ export function AdminEditorTab({
                       </span>
                     )}
                   </div>
-                  <p className="text-[10px] text-stone-500 truncate">{src.domain} · {src.region}</p>
+                  <p className="text-[9px] text-stone-500 truncate">{src.domain} · {src.region}</p>
                 </button>
               );
             })}
@@ -1007,7 +1013,7 @@ export function AdminEditorTab({
               </div>
             ) : (
               <div className="max-h-80 overflow-y-auto divide-y divide-stone-200 dark:divide-stone-800 border border-stone-200 dark:border-stone-800 rounded">
-                {visibleDiscovered.map((item) => {
+                {visibleDiscovered.map((item, idx) => {
                   const checked = selectedDiscoveredIds.includes(item.id);
                   const isBusy = rewritingItemId === item.id;
                   const alreadyPublished = findDuplicateArticle(
@@ -1016,7 +1022,7 @@ export function AdminEditorTab({
                   ).isDuplicate;
                   return (
                     <div
-                      key={item.id}
+                      key={`${item.id}-${idx}`}
                       className="p-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white dark:bg-stone-900"
                     >
                       <div className="flex items-start gap-2.5 min-w-0 flex-1">

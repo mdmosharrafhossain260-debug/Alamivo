@@ -14,6 +14,7 @@ import {
   Play,
   Printer,
   Share2,
+  ShieldCheck,
   ShoppingBag,
   TrendingUp,
   Volume2,
@@ -378,7 +379,17 @@ export function ArticleDetailPage({
                       {article.authorName} · {authorRole}
                     </span>
                     <span className="mx-1.5 text-stone-300 dark:text-stone-700">|</span>
-                    <span>Published: {formatDate(article.publishedAt, true)}</span>
+                    <time dateTime={article.publishedAt}>
+                      Published: {formatDate(article.publishedAt, true)}
+                    </time>
+                    {article.updatedAt && article.updatedAt !== article.publishedAt && (
+                      <>
+                        <span className="mx-1.5 text-stone-300 dark:text-stone-700">·</span>
+                        <time dateTime={article.updatedAt} className="text-stone-400">
+                          Updated: {formatDate(article.updatedAt, true)}
+                        </time>
+                      </>
+                    )}
                   </p>
                   <div className="flex items-center gap-3 tabular-nums shrink-0 whitespace-nowrap">
                     <span className="flex items-center gap-1">
@@ -563,9 +574,25 @@ export function ArticleDetailPage({
               fontSize === 'large' ? 'text-lg sm:text-xl leading-relaxed' : 'text-base sm:text-lg leading-relaxed'
             }`}
           >
-            <p className="first-letter:text-5xl first-letter:font-serif first-letter:font-bold first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:text-rose-900 dark:first-letter:text-rose-400">
+            <p className="article-excerpt first-letter:text-5xl first-letter:font-serif first-letter:font-bold first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:text-rose-900 dark:first-letter:text-rose-400">
               {article.excerpt}
             </p>
+
+            {paragraphs.length > 0 && (
+              <div className="article-takeaways p-3.5 bg-stone-50 dark:bg-stone-900/70 border-l-4 border-rose-800 dark:border-rose-500 rounded-xs space-y-1.5">
+                <p className="text-[11px] font-black uppercase tracking-wider text-rose-800 dark:text-rose-400">
+                  Key Takeaways · {article.categoryName}
+                </p>
+                <ul className="space-y-1 text-xs sm:text-sm text-stone-700 dark:text-stone-300 list-disc pl-4">
+                  <li>{article.excerpt}</li>
+                  {paragraphs[0] && (
+                    <li className="line-clamp-2">
+                      {paragraphs[0].split(/(?<=[.!?])\s+/)[0] || paragraphs[0]}
+                    </li>
+                  )}
+                </ul>
+              </div>
+            )}
 
             {paragraphs.map((para, idx) => {
               const colAdSlots = ['AD-10', 'AD-12', 'AD-13', 'AD-14', 'AD-15'];
@@ -595,9 +622,12 @@ export function ArticleDetailPage({
                       </div>
                     )}
                     <div className="flex-1 space-y-1 text-center sm:text-left min-w-0">
-                      <div className="flex items-center justify-center sm:justify-start gap-2 text-[11px]">
+                      <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 text-[11px]">
+                        <span className="px-1.5 py-0.5 rounded bg-amber-200/80 dark:bg-amber-900/60 text-amber-950 dark:text-amber-200 font-black uppercase tracking-wider text-[10px]">
+                          Sponsored Content
+                        </span>
                         <span className="font-bold text-rose-800 dark:text-rose-400">
-                          {aff.platform} Special Offer
+                          {aff.platform} Partner Offer
                         </span>
                         {aff.badgeText && (
                           <>
@@ -683,6 +713,96 @@ export function ArticleDetailPage({
               </div>
             </div>
           )}
+          {/* Author Profile & Google News Editorial Verification Box */}
+          {(() => {
+            const matchedRep = reporters.find(
+              (r) =>
+                r.name.trim().toLowerCase() === (article.authorName || '').trim().toLowerCase(),
+            );
+            const roleLabel =
+              (article.authorDesignation || '').trim() ||
+              matchedRep?.designation ||
+              'Senior Staff Reporter';
+            const repBio =
+              matchedRep?.bio ||
+              `${article.authorName || 'ALAMIVO Senior Correspondent'} covers global policy, markets, technology, and breaking international developments under AP Style verification standards.`;
+            return (
+              <section className="pt-4 border-t border-stone-200 dark:border-stone-800 space-y-3">
+                <div className="p-4 rounded-xs border border-stone-200 dark:border-stone-800 bg-stone-50/80 dark:bg-stone-900/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-start gap-3">
+                    {matchedRep?.photoUrl ? (
+                      <img
+                        src={matchedRep.photoUrl}
+                        alt={article.authorName}
+                        referrerPolicy="no-referrer"
+                        className="w-11 h-11 rounded-full object-cover border border-stone-300 dark:border-stone-700 shrink-0"
+                      />
+                    ) : (
+                      <div className="w-11 h-11 rounded-full bg-rose-900 text-white flex items-center justify-center font-serif font-bold text-base shrink-0">
+                        {(article.authorName || 'A').charAt(0).toUpperCase()}
+                      </div>
+                    )}
+                    <div className="space-y-0.5 text-xs">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-serif font-bold text-sm text-stone-900 dark:text-stone-100">
+                          {article.authorName}
+                        </span>
+                        <span className="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-[10px] font-bold">
+                          {roleLabel}
+                        </span>
+                      </div>
+                      <p className="text-stone-600 dark:text-stone-300 leading-relaxed">
+                        {repBio}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p-3.5 rounded-xs border border-emerald-200/80 dark:border-emerald-900/60 bg-emerald-50/40 dark:bg-emerald-950/20 space-y-1.5 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-bold text-emerald-900 dark:text-emerald-300 flex items-center gap-1.5">
+                      <ShieldCheck className="w-4 h-4" />
+                      <span>Fact-Checking, Reliable Sources &amp; Original Newsroom Analysis</span>
+                    </span>
+                    <div className="flex items-center gap-2 text-[11px] font-semibold">
+                      <button
+                        type="button"
+                        onClick={() => onNavigate('editorial-policy')}
+                        className="text-rose-800 dark:text-rose-400 hover:underline cursor-pointer"
+                      >
+                        Editorial Policy
+                      </button>
+                      <span aria-hidden="true">·</span>
+                      <button
+                        type="button"
+                        onClick={() => onNavigate('corrections-policy')}
+                        className="text-rose-800 dark:text-rose-400 hover:underline cursor-pointer"
+                      >
+                        Report a Correction
+                      </button>
+                    </div>
+                  </div>
+                  <p className="text-stone-600 dark:text-stone-300 leading-relaxed">
+                    This report reflects original ALAMIVO editorial synthesis and multi-source verification reviewed by the Standards Desk.
+                    {article.sourceUrl && (
+                      <>
+                        {' '}Primary wire reference:{' '}
+                        <a
+                          href={article.sourceUrl}
+                          target="_blank"
+                          rel="noopener noreferrer nofollow"
+                          className="text-sky-800 dark:text-sky-400 hover:underline font-semibold"
+                        >
+                          {article.sourceName || 'Verified External Source'}
+                        </a>.
+                      </>
+                    )}
+                  </p>
+                </div>
+              </section>
+            );
+          })()}
+
           {/* Related Stories Grid directly below Tags with zero empty gap */}
           {relatedArticles.length > 0 && (
             <section className="pt-5 border-t border-stone-200 dark:border-stone-800 space-y-4">

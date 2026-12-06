@@ -87,7 +87,11 @@ export function AdBanner({ slotId, adSlots, className = '', variant }: AdBannerP
   const label = slot?.adText || 'Advertise Your Brand on ALAMIVO';
 
   return (
-    <div ref={containerRef} className={`mt-0 mb-2 ad-banner w-full flex flex-col items-center ${className}`}>
+    <div
+      ref={containerRef}
+      aria-label={label}
+      className={`mt-0 mb-2 ad-banner w-full flex flex-col items-center ${className}`}
+    >
       <div className={`${sizeClass} overflow-hidden rounded-xs`}>
         <button
           type="button"
@@ -144,7 +148,10 @@ export function StickyBottomBanner({
   const text = slot?.adText || 'Expand your global brand presence with ALAMIVO — The World, Within Reach.';
 
   return (
-    <div className="fixed bottom-0 inset-x-0 z-30 bg-stone-950/95 text-white border-t border-stone-800 px-3 py-1.5 backdrop-blur-sm print:hidden">
+    <div
+      aria-label={text}
+      className="fixed bottom-0 inset-x-0 z-30 bg-stone-950/95 text-white border-t border-stone-800 px-3 py-1.5 backdrop-blur-sm print:hidden"
+    >
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
         <button
           type="button"

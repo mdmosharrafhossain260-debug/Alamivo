@@ -43,11 +43,14 @@ import {
   StaffSession,
   UsaSeoPluginsConfig,
 } from '../types/news';
+import { enrichArticleWithAutoOnPageSeo } from '../utils/autoOnPageSeo';
 import { ALERT_TTL_MS, STAFF_ROLE_META } from '../utils/dateAndFormat';
 import {
+  areHeadlinesSimilar,
   findDuplicateArticle,
   findDuplicateImageArticle,
   normalizeImageKey,
+  normalizeSourceUrlKey,
 } from '../utils/dedupe';
 import { applyDynamicSeoAndSchema } from '../utils/seoPlugin';
 
@@ -56,6 +59,7 @@ export interface DiscoveredWirePost {
   title: string;
   summary: string;
   link: string;
+  imageUrl?: string;
   sourceName: string;
   sourceDomain: string;
   publishedAt: string;
@@ -82,7 +86,7 @@ export interface BatchPostJobItem {
   publishedTitle?: string;
   publishedSlug?: string;
   imageUrl?: string;
-  imageSource?: 'ai' | 'unique-fallback';
+  imageSource?: 'ai' | 'source-matched' | 'unique-fallback';
   updatedAt: string;
 }
 
@@ -95,6 +99,16 @@ export interface BatchAutoPostState {
   failed: number;
   currentTitle: string;
   jobs: BatchPostJobItem[];
+}
+
+export interface AutoSearchProgressState {
+  active: boolean;
+  total: number;
+  completed: number;
+  activeNames: string[];
+  foundTotal: number;
+  within30Count: number;
+  sourceStates: Record<string, { status: 'queued' | 'scanning' | 'done' | 'error'; count: number }>;
 }
 
 export interface SaveReporterInput extends Reporter {
@@ -409,6 +423,11 @@ interface AppContextValue {
     },
   ) => void;
   clearBatchLog: () => void;
+  autoNewsSearchEnabled: boolean;
+  toggleAutoNewsSearch: (enabled: boolean) => Promise<void>;
+  autoSearchCountdownSec: number;
+  autoSearchProgress: AutoSearchProgressState;
+  runTop100DiscoveryCycle: (options?: { autoPostAfter?: boolean }) => Promise<void>;
   isSubscribed: boolean;
   subscribeEmail: (email: string) => void;
   route: PageRoute;
@@ -491,7 +510,7 @@ function sendBrowserAlert(title: string, body: string) {
     try {
       new Notification(title, {
         body,
-        icon: '/favicon.ico',
+        icon: '/favicon.svg',
       });
     } catch {
       // ignore Notification constructor errors in restricted frames
@@ -606,6 +625,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     jobs: [],
   });
   const batchRunningRef = useRef(false);
+  const autoSearchRunningRef = useRef(false);
+  const autoSearchAbortRef = useRef(false);
+  const [autoSearchCountdownSec, setAutoSearchCountdownSec] = useState<number>(0);
+  const [autoSearchProgress, setAutoSearchProgress] = useState<AutoSearchProgressState>({
+    active: false,
+    total: 0,
+    completed: 0,
+    activeNames: [],
+    foundTotal: 0,
+    within30Count: 0,
+    sourceStates: {},
+  });
 
   const [usaSeoPlugins, setUsaSeoPlugins] = useState<UsaSeoPluginsConfig>({
     usaGeoTargeting: true,
@@ -615,6 +646,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     indexNowInstantPing: true,
     schemaNewsArticleJsonLd: true,
     usaEditorialTone: true,
+    autoNewsSearchEnabled: false,
   });
 
   const [isSubscribed, setIsSubscribed] = useState<boolean>(() => {
@@ -883,6 +915,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
                 lower.includes('bangladesh_news_banner_with_river_sunrise')
               ) {
                 return '/assets/aistudio/Alamivo_Global_News_Horizon_ad7a4263.png';
+              }
+              if (lower.startsWith('/assets/editorial/') && lower.endsWith('.svg')) {
+                return rawImg.replace(/\.svg$/i, '.jpg');
               }
               return rawImg;
             })(),
@@ -2101,9 +2136,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const saveUsaSeoPluginSettings = useCallback(
     async (patch: Partial<UsaSeoPluginsConfig>) => {
-      const canStaffSeo = hasStaffTabAccess('seo');
+      const canStaffSeo = hasStaffTabAccess('seo') || hasStaffTabAccess('editor');
       if ((!authUser || !isAdmin) && !canStaffSeo) {
-        showToast('Permission denied: GSC & SEO access required');
+        showToast('Permission denied: Admin or authorized Editor access required');
         return;
       }
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
@@ -2122,10 +2157,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (res.ok) {
           const updated = (await res.json()) as UsaSeoPluginsConfig;
           setUsaSeoPlugins((prev) => ({ ...prev, ...updated }));
-          showToast('USA Traffic & SEO Plugin settings saved');
+          if (typeof patch.autoNewsSearchEnabled === 'boolean') {
+            showToast(
+              patch.autoNewsSearchEnabled
+                ? 'Automatic Top-100 News Search ON (30m cycle)'
+                : 'Automatic News Search turned OFF',
+            );
+          } else {
+            showToast('USA Traffic & SEO Plugin settings saved');
+          }
         }
       } catch {
-        showToast('Failed to update SEO plugin settings');
+        showToast('Failed to update SEO & Automation settings');
       }
     },
     [authUser, isAdmin, staffToken, hasStaffTabAccess, showToast],
@@ -2217,45 +2260,50 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         }
       }
 
+      const matchedCategoryForSeo = categoriesRef.current.find(
+        (c) => c.id === article.categoryId || c.name === article.categoryName,
+      );
+      const seoArticle = enrichArticleWithAutoOnPageSeo(article, matchedCategoryForSeo);
+
       const safeContent =
-        article.content.trim().length >= 10
-          ? article.content.trim().slice(0, 50000)
-          : `${article.content.trim()} — ALAMIVO editorial report.`.slice(0, 50000);
+        seoArticle.content.trim().length >= 10
+          ? seoArticle.content.trim().slice(0, 50000)
+          : `${seoArticle.content.trim()} — ALAMIVO editorial report.`.slice(0, 50000);
 
       const basePayload = {
         id: cleanId,
-        title: article.title.trim().slice(0, 300),
-        slug: (article.slug || cleanId).slice(0, 220),
-        excerpt: (article.excerpt || safeContent.slice(0, 160)).slice(0, 800),
+        title: seoArticle.title.trim().slice(0, 300),
+        slug: (seoArticle.slug || cleanId).slice(0, 220),
+        excerpt: (seoArticle.excerpt || safeContent.slice(0, 160)).slice(0, 800),
         content: safeContent,
-        categoryId: (article.categoryId || 'bangladesh').slice(0, 80),
-        categoryName: (article.categoryName || 'Bangladesh').slice(0, 80),
+        categoryId: (seoArticle.categoryId || 'bangladesh').slice(0, 80),
+        categoryName: (seoArticle.categoryName || 'Bangladesh').slice(0, 80),
         authorId: (authUser?.uid || staffSession?.id || 'staff').slice(0, 128),
-        authorName: (article.authorName || staffSession?.name || 'ALAMIVO Desk').slice(0, 120),
-        ...(article.authorDesignation
-          ? { authorDesignation: article.authorDesignation.slice(0, 120) }
+        authorName: (seoArticle.authorName || staffSession?.name || 'ALAMIVO Desk').slice(0, 120),
+        ...(seoArticle.authorDesignation
+          ? { authorDesignation: seoArticle.authorDesignation.slice(0, 120) }
           : {}),
-        featuredImage: article.featuredImage.trim().slice(0, 600),
-        ...(article.videoUrl ? { videoUrl: article.videoUrl.slice(0, 600) } : {}),
-        ...(article.affiliateId ? { affiliateId: article.affiliateId.slice(0, 128) } : {}),
-        ...(article.imageAlt ? { imageAlt: article.imageAlt.slice(0, 300) } : {}),
-        ...(article.imageCaption ? { imageCaption: article.imageCaption.slice(0, 400) } : {}),
-        ...(article.imagePhotographer
-          ? { imagePhotographer: article.imagePhotographer.slice(0, 120) }
+        featuredImage: seoArticle.featuredImage.trim().slice(0, 600),
+        ...(seoArticle.videoUrl ? { videoUrl: seoArticle.videoUrl.slice(0, 600) } : {}),
+        ...(seoArticle.affiliateId ? { affiliateId: seoArticle.affiliateId.slice(0, 128) } : {}),
+        ...(seoArticle.imageAlt ? { imageAlt: seoArticle.imageAlt.slice(0, 300) } : {}),
+        ...(seoArticle.imageCaption ? { imageCaption: seoArticle.imageCaption.slice(0, 400) } : {}),
+        ...(seoArticle.imagePhotographer
+          ? { imagePhotographer: seoArticle.imagePhotographer.slice(0, 120) }
           : {}),
-        status: (article.status === 'draft' ? 'draft' : 'published') as 'published' | 'draft',
-        isBreaking: Boolean(article.isBreaking),
-        isFeatured: Boolean(article.isFeatured),
-        isTrending: Boolean(article.isTrending),
-        isPinned: Boolean(article.isPinned),
-        viewCount: Math.max(0, Number(article.viewCount || 1)),
-        readingTimeMinutes: Math.max(1, Number(article.readingTimeMinutes || 1)),
-        tags: (article.tags || [])
+        status: (seoArticle.status === 'draft' ? 'draft' : 'published') as 'published' | 'draft',
+        isBreaking: Boolean(seoArticle.isBreaking),
+        isFeatured: Boolean(seoArticle.isFeatured),
+        isTrending: Boolean(seoArticle.isTrending),
+        isPinned: Boolean(seoArticle.isPinned),
+        viewCount: Math.max(0, Number(seoArticle.viewCount || 1)),
+        readingTimeMinutes: Math.max(1, Number(seoArticle.readingTimeMinutes || 1)),
+        tags: (seoArticle.tags || [])
           .map((t) => t.trim().slice(0, 60))
           .filter(Boolean)
           .slice(0, 10),
-        ...(article.seoTitle ? { seoTitle: article.seoTitle.slice(0, 300) } : {}),
-        ...(article.seoDescription ? { seoDescription: article.seoDescription.slice(0, 500) } : {}),
+        ...(seoArticle.seoTitle ? { seoTitle: seoArticle.seoTitle.slice(0, 300) } : {}),
+        ...(seoArticle.seoDescription ? { seoDescription: seoArticle.seoDescription.slice(0, 500) } : {}),
       };
 
       const nowIso = new Date().toISOString();
@@ -2270,6 +2318,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             title: basePayload.title,
             slug: publishedSlug,
             sourceUrl: article.sourceUrl,
+            sourceName: article.sourceName,
             imageUrl: basePayload.featuredImage,
             imageHash: article.imageHash,
             categoryId: basePayload.categoryId,
@@ -2590,10 +2639,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           });
 
           try {
-            // Resilient AI rewrite with automatic retry on transient failure
+            // Resilient AI rewrite with automatic exponential backoff (3 attempts)
             let json: Record<string, unknown> | null = null;
             let lastErr = '';
-            for (let attempt = 1; attempt <= 2; attempt += 1) {
+            for (let attempt = 1; attempt <= 3; attempt += 1) {
               try {
                 const res = await fetch('/api/news/rewrite-and-publish', {
                   method: 'POST',
@@ -2602,6 +2651,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
                     title: item.title,
                     summary: item.summary,
                     sourceUrl: item.link,
+                    sourceImageUrl: item.imageUrl,
                     sourceName: item.sourceName,
                     categoryName: fallbackCat?.name || 'International',
                     generateImage: true,
@@ -2617,11 +2667,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               } catch (netErr) {
                 lastErr = netErr instanceof Error ? netErr.message : 'Network error';
               }
-              if (attempt === 1) {
+              if (attempt < 3) {
                 patchJob(i, i, item.title, {
                   status: 'rewriting',
-                  reason: `Retrying AI rewrite (${lastErr})...`,
+                  reason: `Retrying rewrite attempt ${attempt + 1} (${lastErr})...`,
                 });
+                await new Promise((resolve) => setTimeout(resolve, 900 * attempt));
               }
             }
 
@@ -2703,6 +2754,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               authorDesignation: options?.authorDesignation || 'Global Desk',
               featuredImage: chosenImage,
               sourceUrl: item.link,
+              sourceName: item.sourceName,
               imageHash: json.generatedImageHash ? String(json.generatedImageHash) : undefined,
               imageAlt: rw.headline,
               imageCaption: `${rw.headline} — ALAMIVO`,
@@ -2743,14 +2795,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             const imgNote =
               json.imageSource === 'ai'
                 ? 'Original AI image + SEO published'
-                : `Published with unique editorial graphic (${json.imageError ? 'AI image quota fallback' : 'unique fallback'})`;
+                : json.imageSource === 'source-matched'
+                  ? 'Source-matched photo + SEO published'
+                  : `Published with unique editorial graphic (${json.imageError ? 'AI image quota fallback' : 'unique fallback'})`;
             patchJob(i, i + 1, item.title, {
               status: 'posted',
               reason: imgNote,
               publishedTitle: newArt.title,
               publishedSlug: newArt.slug,
               imageUrl: chosenImage,
-              imageSource: (json.imageSource as 'ai' | 'unique-fallback') || 'ai',
+              imageSource:
+                (json.imageSource as 'ai' | 'source-matched' | 'unique-fallback') ||
+                'source-matched',
             });
           } catch (err) {
             failed += 1;
@@ -3553,6 +3609,214 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     showToast('Subscribed to the ALAMIVO daily briefing!');
   };
 
+  const autoNewsSearchEnabled = Boolean(usaSeoPlugins.autoNewsSearchEnabled);
+  const autoNewsSearchEnabledRef = useRef(autoNewsSearchEnabled);
+  autoNewsSearchEnabledRef.current = autoNewsSearchEnabled;
+
+  const mergeDiscoveredPostsList = useCallback((incoming: DiscoveredWirePost[]): DiscoveredWirePost[] => {
+    const seenUrls = new Set<string>();
+    const seenIds = new Set<string>();
+    const kept: DiscoveredWirePost[] = [];
+    for (const item of [...incoming].sort((a, b) => a.minutesAgo - b.minutesAgo)) {
+      if (seenIds.has(item.id)) continue;
+      const urlKey = normalizeSourceUrlKey(item.link);
+      if (urlKey && seenUrls.has(urlKey)) continue;
+      const isHeadlineDup = kept.some((existing) => areHeadlinesSimilar(item.title, existing.title));
+      if (isHeadlineDup) continue;
+      seenIds.add(item.id);
+      if (urlKey) seenUrls.add(urlKey);
+      kept.push(item);
+      if (kept.length >= 400) break;
+    }
+    return kept;
+  }, []);
+
+  const startBackgroundBatchPostRef = useRef(startBackgroundBatchPost);
+  startBackgroundBatchPostRef.current = startBackgroundBatchPost;
+
+  const runTop100DiscoveryCycle = useCallback(
+    async (options?: { autoPostAfter?: boolean }) => {
+      if (autoSearchRunningRef.current) return;
+      autoSearchRunningRef.current = true;
+      autoSearchAbortRef.current = false;
+
+      try {
+        const srcRes = await fetch('/api/news/sources');
+        const srcJson = srcRes.ok
+          ? ((await srcRes.json()) as {
+              sources?: Array<{ id: string; name: string; domain: string; url: string; rssUrl: string; region: string }>;
+            })
+          : {};
+        const sources = Array.isArray(srcJson.sources) ? srcJson.sources : [];
+        if (sources.length === 0) {
+          showToast('Could not load Top 100 news portals list');
+          return;
+        }
+
+        const initStates: Record<string, { status: 'queued' | 'scanning' | 'done' | 'error'; count: number }> = {};
+        for (const s of sources) {
+          initStates[s.id] = { status: 'queued', count: 0 };
+        }
+        setDiscoveredWireItems([]);
+        setAutoSearchProgress({
+          active: true,
+          total: sources.length,
+          completed: 0,
+          activeNames: [],
+          foundTotal: 0,
+          within30Count: 0,
+          sourceStates: initStates,
+        });
+
+        let accumulated: DiscoveredWirePost[] = [];
+        let completedCount = 0;
+        const batchSize = 8;
+
+        for (let i = 0; i < sources.length; i += batchSize) {
+          if (autoSearchAbortRef.current) break;
+          const chunk = sources.slice(i, i + batchSize);
+          const chunkIds = chunk.map((c) => c.id);
+          const chunkNames = chunk.map((c) => c.name);
+
+          setAutoSearchProgress((prev) => {
+            const nextStates = { ...prev.sourceStates };
+            for (const id of chunkIds) {
+              nextStates[id] = { status: 'scanning', count: 0 };
+            }
+            return { ...prev, activeNames: chunkNames, sourceStates: nextStates };
+          });
+
+          let chunkItems: DiscoveredWirePost[] = [];
+          let chunkOk = false;
+          try {
+            const res = await fetch('/api/news/discover', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ sourceIds: chunkIds, windowMinutes: 30 }),
+            });
+            if (res.ok) {
+              const json = (await res.json()) as { items?: DiscoveredWirePost[] };
+              chunkItems = Array.isArray(json.items) ? json.items : [];
+              chunkOk = true;
+            }
+          } catch {
+            chunkOk = false;
+          }
+
+          accumulated = mergeDiscoveredPostsList([...accumulated, ...chunkItems]);
+          completedCount += chunk.length;
+          const within30Total = accumulated.filter((item) => item.within30Minutes).length;
+          setDiscoveredWireItems(accumulated);
+
+          setAutoSearchProgress((prev) => {
+            const nextStates = { ...prev.sourceStates };
+            for (const src of chunk) {
+              const srcCount = chunkItems.filter(
+                (it) => it.sourceDomain === src.domain || it.sourceName === src.name,
+              ).length;
+              nextStates[src.id] = {
+                status: chunkOk ? 'done' : 'error',
+                count: srcCount,
+              };
+            }
+            return {
+              ...prev,
+              completed: completedCount,
+              foundTotal: accumulated.length,
+              within30Count: within30Total,
+              sourceStates: nextStates,
+            };
+          });
+        }
+
+        const finalWithin30 = accumulated.filter((item) => item.within30Minutes);
+        showToast(
+          `Scanned ${sources.length} portals: ${accumulated.length} stories (${finalWithin30.length} in last 30m)`,
+        );
+
+        // Start 30:00 (1800s) countdown as soon as search completes when Auto Search is ON
+        if (autoNewsSearchEnabledRef.current && !autoSearchAbortRef.current) {
+          setAutoSearchCountdownSec(1800);
+        }
+
+        // Display all discovered posts below first, then auto-publish ALL fresh non-duplicate stories (no 10-post cap)
+        const shouldAutoPost = Boolean(options?.autoPostAfter) && autoNewsSearchEnabledRef.current && !autoSearchAbortRef.current;
+        if (shouldAutoPost && accumulated.length > 0 && !batchRunningRef.current) {
+          const freshNonDup = (finalWithin30.length > 0 ? finalWithin30 : accumulated)
+            .filter(
+              (item) =>
+                !findDuplicateArticle(
+                  { title: item.title, sourceUrl: item.link },
+                  allArticlesRef.current,
+                ).isDuplicate,
+            );
+
+          if (freshNonDup.length > 0) {
+            setTimeout(() => {
+              if (!autoSearchAbortRef.current && autoNewsSearchEnabledRef.current && !batchRunningRef.current) {
+                startBackgroundBatchPostRef.current(freshNonDup, {
+                  fallbackCategoryId: 'international',
+                  authorName: 'ALAMIVO Newsroom Wire',
+                  authorDesignation: 'Global Desk',
+                  generateAiImages: true,
+                });
+              }
+            }, 700);
+          }
+        }
+      } finally {
+        autoSearchRunningRef.current = false;
+        setAutoSearchProgress((prev) => ({ ...prev, active: false, activeNames: [] }));
+      }
+    },
+    [mergeDiscoveredPostsList, showToast],
+  );
+
+  const runTop100DiscoveryCycleRef = useRef(runTop100DiscoveryCycle);
+  runTop100DiscoveryCycleRef.current = runTop100DiscoveryCycle;
+
+  const toggleAutoNewsSearch = useCallback(
+    async (enabled: boolean) => {
+      autoSearchAbortRef.current = !enabled;
+      if (!enabled) {
+        setAutoSearchCountdownSec(0);
+      }
+      setUsaSeoPlugins((prev) => ({ ...prev, autoNewsSearchEnabled: enabled }));
+      await saveUsaSeoPluginSettings({ autoNewsSearchEnabled: enabled });
+      if (enabled) {
+        setAutoSearchCountdownSec(1800);
+        void runTop100DiscoveryCycleRef.current({ autoPostAfter: true });
+      }
+    },
+    [saveUsaSeoPluginSettings],
+  );
+
+  // Initialize countdown if Admin opens dashboard while Auto Search is already ON
+  useEffect(() => {
+    if (!canAccessWorkspace) return;
+    if (autoNewsSearchEnabled) {
+      setAutoSearchCountdownSec((prev) => (prev > 0 ? prev : 1800));
+    } else {
+      setAutoSearchCountdownSec(0);
+    }
+  }, [autoNewsSearchEnabled, canAccessWorkspace]);
+
+  // 1-second 30-minute countdown loop (only active when Admin enabled Auto Search & not currently scanning)
+  useEffect(() => {
+    if (!autoNewsSearchEnabled || !canAccessWorkspace) return;
+    const timer = window.setInterval(() => {
+      if (autoSearchRunningRef.current) return;
+      setAutoSearchCountdownSec((prev) => {
+        if (prev <= 1) {
+          void runTop100DiscoveryCycleRef.current({ autoPostAfter: true });
+          return 1800;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [autoNewsSearchEnabled, canAccessWorkspace]);
+
   return (
     <AppContext.Provider
       value={{
@@ -3621,6 +3885,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         batchAutoPostState,
         startBackgroundBatchPost,
         clearBatchLog,
+        autoNewsSearchEnabled,
+        toggleAutoNewsSearch,
+        autoSearchCountdownSec,
+        autoSearchProgress,
+        runTop100DiscoveryCycle,
         isSubscribed,
         subscribeEmail,
         route,

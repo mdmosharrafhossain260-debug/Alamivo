@@ -86,6 +86,18 @@ export function applyDynamicSeoAndSchema(params: {
     ogImage = resolvedImg.startsWith('http')
       ? resolvedImg
       : `${origin}${resolvedImg.startsWith('/') ? '' : '/'}${resolvedImg}`;
+
+    const keywordsStr = (activeArticle.tags || []).slice(0, 8).join(', ') || activeArticle.categoryName;
+    upsertMeta('name', 'news_keywords', keywordsStr);
+    upsertMeta('name', 'keywords', keywordsStr);
+    upsertMeta('property', 'article:published_time', activeArticle.publishedAt);
+    upsertMeta(
+      'property',
+      'article:modified_time',
+      activeArticle.updatedAt || activeArticle.publishedAt,
+    );
+    upsertMeta('property', 'article:section', activeArticle.categoryName || 'World');
+    upsertMeta('property', 'article:tag', keywordsStr);
   } else if (route === 'category' && routeParam) {
     const [catSlug] = routeParam.split('::');
     const cleanCat = catSlug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
@@ -148,6 +160,8 @@ export function applyDynamicSeoAndSchema(params: {
   if (usaPlugins?.schemaNewsArticleJsonLd === false) {
     upsertJsonLd('alamivo-org-jsonld', null);
     upsertJsonLd('alamivo-article-jsonld', null);
+    upsertJsonLd('alamivo-breadcrumb-jsonld', null);
+    upsertJsonLd('alamivo-collection-jsonld', null);
     return;
   }
 
@@ -159,6 +173,17 @@ export function applyDynamicSeoAndSchema(params: {
     logo: {
       '@type': 'ImageObject',
       url: `${origin}/favicon.svg`,
+    },
+    publishingPrinciples: `${origin}/editorial-policy`,
+    correctionsPolicy: `${origin}/corrections-policy`,
+    ethicsPolicy: `${origin}/editorial-policy`,
+    masthead: `${origin}/about`,
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'Editorial & Corrections Desk',
+      email: settings.contactEmail || 'newsdesk@alamivo.com',
+      url: `${origin}/contact`,
+      availableLanguage: ['English'],
     },
     areaServed: ['US', 'GB', 'CA', 'AU'],
     inLanguage: 'en-US',
@@ -192,7 +217,7 @@ export function applyDynamicSeoAndSchema(params: {
         '@type': 'WebPage',
         '@id': currentUrl,
       },
-      headline: activeArticle.title,
+      headline: activeArticle.title.slice(0, 110),
       description: pageDesc,
       image: [
         {
@@ -208,18 +233,34 @@ export function applyDynamicSeoAndSchema(params: {
       isAccessibleForFree: true,
       articleSection: activeArticle.categoryName,
       keywords: (activeArticle.tags || []).join(', '),
+      copyrightHolder: {
+        '@type': 'NewsMediaOrganization',
+        name: siteName,
+      },
+      publishingPrinciples: `${origin}/editorial-policy`,
+      correctionsPolicy: `${origin}/corrections-policy`,
+      speakable: {
+        '@type': 'SpeakableSpecification',
+        cssSelector: ['h1', '.article-excerpt', '.article-takeaways'],
+      },
       author: {
         '@type': 'Person',
-        name: activeArticle.authorName || 'ALAMIVO Desk',
+        name: activeArticle.authorName || 'ALAMIVO Senior Correspondent',
+        jobTitle: activeArticle.authorDesignation || 'Senior Staff Reporter',
+        url: `${origin}/about`,
       },
       publisher: {
         '@type': 'NewsMediaOrganization',
         name: siteName,
+        url: origin,
+        publishingPrinciples: `${origin}/editorial-policy`,
+        correctionsPolicy: `${origin}/corrections-policy`,
         logo: {
           '@type': 'ImageObject',
           url: `${origin}/favicon.svg`,
         },
       },
+      ...(activeArticle.sourceUrl ? { citation: activeArticle.sourceUrl } : {}),
     };
 
     if (activeArticle.videoUrl) {
@@ -237,8 +278,80 @@ export function applyDynamicSeoAndSchema(params: {
     }
 
     upsertJsonLd('alamivo-article-jsonld', articleSchema);
+    upsertJsonLd('alamivo-collection-jsonld', null);
+
+    const catId = activeArticle.categoryId || 'world';
+    upsertJsonLd('alamivo-breadcrumb-jsonld', {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Home',
+          item: origin,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: activeArticle.categoryName || 'News',
+          item: `${origin}/category/${catId}`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: activeArticle.title,
+          item: currentUrl,
+        },
+      ],
+    });
   } else {
     upsertJsonLd('alamivo-article-jsonld', null);
+
+    if (route === 'category' && routeParam) {
+      const [catSlug] = routeParam.split('::');
+      const cleanCat = catSlug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+      upsertJsonLd('alamivo-breadcrumb-jsonld', {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: origin },
+          { '@type': 'ListItem', position: 2, name: cleanCat, item: currentUrl },
+        ],
+      });
+    } else {
+      upsertJsonLd('alamivo-breadcrumb-jsonld', null);
+    }
+
+    if (route === 'home' || route === 'latest' || route === 'category') {
+      const listPool = (
+        route === 'category' && routeParam
+          ? articles.filter((a) => a.categoryId === routeParam.split('::')[0])
+          : articles
+      )
+        .filter((a) => a.status === 'published')
+        .slice(0, 10);
+
+      upsertJsonLd('alamivo-collection-jsonld', {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: pageTitle,
+        description: pageDesc,
+        url: currentUrl,
+        inLanguage: 'en-US',
+        mainEntity: {
+          '@type': 'ItemList',
+          itemListElement: listPool.map((art, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            url: `${origin}/article/${encodeURIComponent(art.slug || art.id)}`,
+            name: art.title,
+          })),
+        },
+      });
+    } else {
+      upsertJsonLd('alamivo-collection-jsonld', null);
+    }
   }
 }
 

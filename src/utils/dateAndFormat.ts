@@ -126,13 +126,13 @@ export const STAFF_ROLE_META: Record<
   },
   ad_affiliate_manager: {
     label: 'Ads & Affiliate Manager',
-    description: 'Manage advertisement slots and category affiliate links only',
-    allowedTabs: ['ads', 'affiliates'],
+    description: 'Manage advertisement slots, affiliate links, and low-cost traffic campaigns',
+    allowedTabs: ['ads', 'affiliates', 'marketing'],
   },
   seo_manager: {
     label: 'GSC & SEO Manager',
-    description: 'Manage Google Search Console indexing and SEO submissions only',
-    allowedTabs: ['seo'],
+    description: 'Manage Google Search Console, organic growth, and traffic distribution',
+    allowedTabs: ['seo', 'marketing'],
   },
   moderator: {
     label: 'Comments Moderator',
@@ -152,7 +152,7 @@ export const STAFF_ROLE_META: Record<
   managing_editor: {
     label: 'Managing Editor',
     description: 'Full editorial desk control (excludes Ads, Affiliates, Reporters, Audit & Settings)',
-    allowedTabs: ['articles', 'editor', 'breaking', 'categories', 'comments', 'media', 'photocard', 'epaper'],
+    allowedTabs: ['articles', 'editor', 'breaking', 'categories', 'comments', 'media', 'photocard', 'epaper', 'marketing'],
   },
 };
 

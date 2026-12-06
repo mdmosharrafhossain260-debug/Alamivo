@@ -1,5 +1,5 @@
-import { Edit3, Image as ImageIcon, Search, Trash2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { Edit3, Globe, Image as ImageIcon, Search, Trash2 } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { Article, PageRoute } from '../../types/news';
 import { formatDate, formatNum } from '../../utils/dateAndFormat';
@@ -8,6 +8,17 @@ interface AdminArticlesTabProps {
   onNavigate: (route: PageRoute, param?: string) => void;
   onEditArticle: (art: Article) => void;
   onOpenNewsCardGenerator: (art: Article) => void;
+}
+
+function getHostnameLabel(rawUrl?: string): string {
+  if (!rawUrl) return '';
+  try {
+    const host = new URL(rawUrl).hostname.replace(/^www\./i, '');
+    const root = host.split('.')[0] || host;
+    return root.charAt(0).toUpperCase() + root.slice(1);
+  } catch {
+    return '';
+  }
 }
 
 export function AdminArticlesTab({
@@ -23,6 +34,31 @@ export function AdminArticlesTab({
     'all' | 'published' | 'draft' | 'breaking' | 'featured'
   >('all');
   const [confirmDeleteArtId, setConfirmDeleteArtId] = useState<string | null>(null);
+  const [sourcesMap, setSourcesMap] = useState<
+    Record<string, { sourceName: string; sourceUrl?: string }>
+  >({});
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/news/sources-map')
+      .then((r) => (r.ok ? r.json() : {}))
+      .then((json: { map?: Record<string, { sourceName: string; sourceUrl?: string }> }) => {
+        if (active && json.map) setSourcesMap(json.map);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [allArticles.length]);
+
+  const resolveSourceLabel = (art: Article): string => {
+    const fromServer = sourcesMap[art.id]?.sourceName || sourcesMap[art.slug]?.sourceName;
+    if (fromServer) return fromServer;
+    if (art.sourceName && art.sourceName.trim()) return art.sourceName.trim();
+    const fromUrl = getHostnameLabel(art.sourceUrl || sourcesMap[art.id]?.sourceUrl);
+    if (fromUrl) return fromUrl;
+    return 'ALAMIVO Original';
+  };
 
   const filteredArticles = useMemo(() => {
     const q = artSearch.trim().toLowerCase();
@@ -33,15 +69,23 @@ export function AdminArticlesTab({
       if (artStatusFilter === 'breaking' && !a.isBreaking) return false;
       if (artStatusFilter === 'featured' && !a.isFeatured) return false;
       if (q) {
+        const srcName = (
+          sourcesMap[a.id]?.sourceName ||
+          sourcesMap[a.slug]?.sourceName ||
+          a.sourceName ||
+          getHostnameLabel(a.sourceUrl) ||
+          'ALAMIVO Original'
+        ).toLowerCase();
         const match =
           a.title.toLowerCase().includes(q) ||
           a.authorName.toLowerCase().includes(q) ||
-          a.categoryName.toLowerCase().includes(q);
+          a.categoryName.toLowerCase().includes(q) ||
+          srcName.includes(q);
         if (!match) return false;
       }
       return true;
     });
-  }, [allArticles, artSearch, artCatFilter, artStatusFilter]);
+  }, [allArticles, artSearch, artCatFilter, artStatusFilter, sourcesMap]);
 
   const handleToggleArticleFlag = async (
     art: Article,
@@ -71,7 +115,7 @@ export function AdminArticlesTab({
               type="text"
               value={artSearch}
               onChange={(e) => setArtSearch(e.target.value)}
-              placeholder="Filter articles by headline or author..."
+              placeholder="Filter articles by headline, author, or source website..."
               className="w-full pl-9 pr-3 py-1.5 text-xs bg-stone-50 dark:bg-stone-800 border border-stone-300 dark:border-stone-700 rounded"
             />
           </div>
@@ -107,7 +151,10 @@ export function AdminArticlesTab({
       </div>
 
       <div className="divide-y divide-stone-200 dark:divide-stone-800">
-        {filteredArticles.map((art) => (
+        {filteredArticles.map((art) => {
+          const sourceLabel = resolveSourceLabel(art);
+          const sourceHref = art.sourceUrl || sourcesMap[art.id]?.sourceUrl || sourcesMap[art.slug]?.sourceUrl;
+          return (
           <div
             key={art.id}
             className="py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
@@ -133,6 +180,13 @@ export function AdminArticlesTab({
                   >
                     {art.status === 'draft' ? 'Draft' : 'Published'}
                   </span>
+                  <span
+                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 font-bold"
+                    title={sourceHref || 'Original ALAMIVO reporting'}
+                  >
+                    <Globe className="w-2.5 h-2.5" />
+                    <span>Source: {sourceLabel}</span>
+                  </span>
                   {art.isBreaking && (
                     <span className="px-1.5 py-0.5 rounded bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-300 font-bold">
                       Alert
@@ -152,7 +206,7 @@ export function AdminArticlesTab({
                   {art.title}
                 </button>
                 <p className="text-[11px] text-stone-500">
-                  {art.authorName} · {formatDate(art.publishedAt)} · {formatNum(art.viewCount)} views
+                  {art.authorName} · {formatDate(art.publishedAt)} · {formatNum(art.viewCount)} views · SEO: {art.seoTitle ? 'Auto-Ready' : 'Standard'}
                 </p>
               </div>
             </div>
@@ -220,7 +274,8 @@ export function AdminArticlesTab({
               )}
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

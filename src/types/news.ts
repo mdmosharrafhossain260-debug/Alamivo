@@ -137,6 +137,7 @@ export interface Article {
   seoTitle?: string;
   seoDescription?: string;
   sourceUrl?: string;
+  sourceName?: string;
   imageHash?: string;
   affiliateProduct?: AffiliateProduct;
 }
@@ -149,10 +150,22 @@ export interface UsaSeoPluginsConfig {
   indexNowInstantPing: boolean;
   schemaNewsArticleJsonLd: boolean;
   usaEditorialTone: boolean;
+  autoNewsSearchEnabled?: boolean;
   indexNowKey?: string;
   lastIndexNowPingAt?: string;
   lastIndexNowStatus?: string;
   updatedAt?: string;
+}
+
+export interface MarketingCampaign {
+  id: string;
+  name: string;
+  channel: string;
+  targetUrl: string;
+  utmUrl: string;
+  dailyBudgetUsd: number;
+  status: 'active' | 'paused' | 'draft';
+  createdAt: string;
 }
 
 export interface BreakingItem {

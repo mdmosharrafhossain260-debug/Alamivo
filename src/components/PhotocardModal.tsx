@@ -72,38 +72,55 @@ export function PhotocardModal({ article, onClose }: PhotocardModalProps) {
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, bodyH);
 
-      // ALAMIVO dual-tone crest emblem
+      // ALAMIVO unified crest emblem
       ctx.save();
-      ctx.fillStyle = '#1E293B';
+      ctx.fillStyle = '#0F172A';
       ctx.strokeStyle = '#FBBF24';
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.roundRect(60, 48, 56, 56, 14);
+      ctx.roundRect(60, 48, 56, 56, 13);
       ctx.fill();
       ctx.stroke();
 
-      // Compass / globe ring + crimson nib inside crest
-      ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.9)';
       ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.arc(88, 76, 19, 0, Math.PI * 2);
+      ctx.arc(88, 76, 18.5, 0, Math.PI * 2);
       ctx.stroke();
 
-      ctx.fillStyle = '#F8FAFC';
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.72)';
+      ctx.lineWidth = 1.1;
       ctx.beginPath();
-      ctx.moveTo(88, 58);
-      ctx.lineTo(100, 91);
-      ctx.lineTo(94, 91);
-      ctx.lineTo(88, 74);
-      ctx.lineTo(82, 91);
-      ctx.lineTo(76, 91);
+      ctx.ellipse(88, 76, 8.5, 18.5, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(69.5, 76);
+      ctx.lineTo(106.5, 76);
+      ctx.stroke();
+
+      ctx.fillStyle = '#E11D48';
+      ctx.beginPath();
+      ctx.moveTo(88, 57);
+      ctx.lineTo(96.5, 76.5);
+      ctx.lineTo(88, 95);
+      ctx.lineTo(79.5, 76.5);
       ctx.closePath();
       ctx.fill();
 
-      ctx.fillStyle = '#FB7185';
+      ctx.strokeStyle = '#F8FAFC';
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.arc(88, 86, 4.2, 0, Math.PI * 2);
+      ctx.moveTo(88, 59.5);
+      ctx.lineTo(88, 73);
+      ctx.stroke();
+
+      ctx.fillStyle = '#FBBF24';
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(88, 76, 3.2, 0, Math.PI * 2);
       ctx.fill();
+      ctx.stroke();
       ctx.restore();
 
       // ALAMIVO serif wordmark + tagline

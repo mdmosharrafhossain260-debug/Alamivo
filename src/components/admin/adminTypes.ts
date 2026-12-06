@@ -12,6 +12,7 @@ export type AdminTab =
   | 'photocard'
   | 'reporters'
   | 'affiliates'
+  | 'marketing'
   | 'seo'
   | 'audit'
   | 'settings';
@@ -30,6 +31,7 @@ export const ALL_ADMIN_TABS: AdminTab[] = [
   'epaper',
   'media',
   'photocard',
+  'marketing',
   'seo',
   'audit',
   'settings',
